@@ -276,7 +276,7 @@ Es un cargo EXTRA que pagás **por cada GB que leés o sacás** de esa clase. Es
 
 **Snapshots de EBS (detalles que preguntan):** son copias de un momento dado, **incrementales** (no copian el volumen completo cada vez), se guardan de forma duradera en **S3** (lo gestiona AWS) y **no hace falta detener la instancia** para tomarlos. Una **AMI** captura la instancia entera (incluye snapshots de sus volúmenes).
 
-### Mover datos a AWS: DataSync vs Transfer Family vs Storage Gateway vs Direct Connect
+### Mover datos a AWS: DataSync vs Transfer Family vs Storage Gateway vVs Direct Connect
 
 | Servicio | Qué hace | Palabra clave |
 |---|---|---|
