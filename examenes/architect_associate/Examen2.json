@@ -1,0 +1,1094 @@
+[
+  {
+    "question": "Una empresa está por lanzar una aplicación web dinámica desarrollada con MEAN stack el próximo mes. Es probable que el tráfico sea bastante alto durante las primeras semanas.\n\nEn caso de una falla de carga, ¿cómo puedes configurar un failover de DNS a un sitio web estático?",
+    "options": [
+      "A. Usar Route 53 con la opción de failover a un bucket S3 con hosting estático o a una distribución de CloudFront",
+      "B. Agregar más servidores en caso de que la aplicación falle",
+      "C. Duplicar exactamente la arquitectura de la aplicación en otra región y configurar el enrutamiento basado en peso (weighted routing) en DNS",
+      "D. Habilitar el failover a una aplicación alojada en un centro de datos on-premises"
+    ],
+    "correct": 0,
+    "hint": "Amazon Route 53 Failover Routing permite configurar un mecanismo de respaldo en caso de falla.",
+    "explanation": "Opción correcta:\n\nUsar Route 53 con la opción de failover a un bucket S3 con hosting estático o a una distribución de CloudFront - Amazon Route 53 Failover Routing permite configurar un mecanismo de respaldo en caso de falla. Puedes configurar Route 53 para realizar failover a un sitio web estático alojado en S3 o CloudFront si la aplicación dinámica falla, asegurando que los usuarios sigan viendo contenido en lugar de un error de conexión.\n\nOpciones incorrectas:\n\nAgregar más servidores en caso de que la aplicación falle - Agregar más servidores no es una estrategia de failover eficiente, ya que si la aplicación ya falló, habrá un tiempo de inactividad mientras se aprovisionan los nuevos servidores.\n\nDuplicar exactamente la arquitectura de la aplicación en otra región y configurar el enrutamiento basado en peso (weighted routing) en DNS - Duplicar toda la arquitectura en otra región y usar DNS con weighted routing puede ser costoso y complejo. La pregunta se centra en una solución de failover, no en una arquitectura distribuida permanente.\n\nHabilitar el failover a una aplicación alojada en un centro de datos on-premises - Configurar el failover a un centro de datos on-premises es posible, pero no aprovecha al máximo las capacidades de AWS. Route 53 Failover es una mejor solución dentro del entorno en la nube.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #1"
+  },
+  {
+    "question": "Por razones de privacidad de datos, una empresa del sector salud ha sido requerida para cumplir con la Ley de Portabilidad y Responsabilidad de Seguros de Salud (HIPAA). La empresa almacena todas sus copias de seguridad en un bucket de Amazon S3. Se requiere que los datos almacenados en el bucket de S3 estén cifrados.\n\n¿Cuáles son las dos mejores opciones para lograr esto? (Selecciona DOS)",
+    "options": [
+      "A. Almacenar los datos en snapshots de EBS cifrados",
+      "B. Habilitar el cifrado del lado del servidor en un bucket de S3 para usar cifrado AES-128",
+      "C. Antes de enviar los datos a Amazon S3 a través de HTTPS, cifrar los datos localmente primero utilizando tus propias claves de cifrado",
+      "D. Habilitar el cifrado del lado del servidor (Server-Side Encryption) en un bucket de S3 para usar cifrado AES-256",
+      "E. Almacenar los datos en volúmenes EBS con cifrado habilitado en lugar de usar Amazon S3"
+    ],
+    "correct": [
+      2,
+      3
+    ],
+    "hint": "El cifrado del lado del cliente (Client-Side Encryption) consiste en cifrar los datos antes de enviarlos a Amazon S3.",
+    "explanation": "Opciones correctas:\n\nAntes de enviar los datos a Amazon S3 a través de HTTPS, cifrar los datos localmente primero utilizando tus propias claves de cifrado - El cifrado del lado del cliente (Client-Side Encryption) consiste en cifrar los datos antes de enviarlos a Amazon S3. Esto permite a la empresa controlar completamente las claves de cifrado y asegurarse de que los datos estén protegidos antes de ser almacenados en la nube.\n\nHabilitar el cifrado del lado del servidor (Server-Side Encryption) en un bucket de S3 para usar cifrado AES-256 - Amazon S3 admite el cifrado del lado del servidor (SSE), que cifra los datos cuando se almacenan en S3 y los descifra cuando se accede a ellos. SSE-S3 utiliza el cifrado AES-256, que es el estándar de cifrado recomendado para cumplir con requisitos de seguridad como HIPAA.\n\nOpciones incorrectas:\n\nHabilitar el cifrado del lado del servidor en un bucket de S3 para usar cifrado AES-128 - Amazon S3 no proporciona cifrado AES-128. Solo admite AES-256, por lo que esta opción no es válida.\n\nAlmacenar los datos en volúmenes EBS con cifrado habilitado en lugar de usar Amazon S3 - Aunque Amazon EBS permite cifrado en volúmenes, este escenario requiere almacenamiento en Amazon S3. El uso de EBS no cumple con el requisito de almacenamiento en S3.\n\nAlmacenar los datos en snapshots de EBS cifrados - Las snapshots de EBS cifradas son útiles para copias de seguridad de volúmenes de EBS, pero la pregunta especifica que los datos deben almacenarse en un bucket de S3. Por lo tanto, esta opción no es aplicable.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #2"
+  },
+  {
+    "question": "Una empresa necesita mover un almacén de datos de 80 TB a la nube. Con el ancho de banda actual, la transferencia tardaría 2 meses en completarse.\n\n¿Cuál es el servicio más rentable que permitiría cargar los datos en AWS de manera rápida?",
+    "options": [
+      "A. Amazon S3 Multipart Upload",
+      "B. AWS Direct Connect",
+      "C. AWS Snowmobile",
+      "D. AWS Snowball Edge"
+    ],
+    "correct": 3,
+    "hint": "AWS Snowball Edge es un dispositivo de transferencia de datos que permite mover grandes volúmenes de datos a AWS más rápido que utilizando Internet.",
+    "explanation": "Opción correcta:\n\nAWS Snowball Edge - AWS Snowball Edge es un dispositivo de transferencia de datos que permite mover grandes volúmenes de datos a AWS más rápido que utilizando Internet. Es una opción rentable para cargas de trabajo que requieren mover terabytes de datos, ya que el dispositivo es enviado físicamente a la empresa, donde los datos pueden ser cargados y luego enviados de vuelta a AWS para su almacenamiento en la nube.\n\nOpciones incorrectas:\n\nAWS Direct Connect - AWS Direct Connect es una conexión de red dedicada entre las instalaciones locales y AWS. No es una solución adecuada para la transferencia única de grandes volúmenes de datos, ya que su implementación y uso están más orientados a conexiones de red de baja latencia y uso continuo en el tiempo.\n\nAmazon S3 Multipart Upload - Amazon S3 Multipart Upload permite dividir archivos grandes en varias partes para facilitar su carga en Amazon S3. Sin embargo, aún se dependería del ancho de banda disponible en la empresa, lo que haría que la transferencia siga tardando demasiado.\n\nAWS Snowmobile - AWS Snowmobile es un servicio diseñado para mover exabytes de datos utilizando un contenedor de 45 pies transportado por camión. Es una solución excesiva para la necesidad de transferir 80 TB, ya que Snowmobile está pensado para volúmenes de datos mucho mayores.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #3"
+  },
+  {
+    "question": "Una empresa necesita mejorar la visibilidad de sus costos en AWS y asegurarse de que cada equipo de desarrollo pueda rastrear sus gastos de manera eficiente.\n\nEl equipo financiero ha solicitado un informe mensual que muestre los costos de cada equipo dentro de la organización.\n\n¿Cuál de las siguientes soluciones permitirá generar estos informes de manera eficiente?",
+    "options": [
+      "A. Usar AWS Cost Explorer para filtrar y visualizar el gasto total según los recursos consumidos por cada equipo",
+      "B. Configurar un Informe de Costos y Uso en AWS y exportarlo manualmente a una hoja de cálculo para clasificar los costos",
+      "C. Crear presupuestos en AWS Budgets y configurar alertas para cada equipo cuando su gasto supere un umbral predefinido",
+      "D. Etiquetar todos los recursos con el nombre del equipo de desarrollo y habilitar etiquetas de asignación de costos"
+    ],
+    "correct": 3,
+    "hint": "AWS permite agregar etiquetas personalizadas a los recursos, como el nombre del equipo de desarrollo.",
+    "explanation": "Opción correcta:\n\nEtiquetar todos los recursos con el nombre del equipo de desarrollo y habilitar etiquetas de asignación de costos - AWS permite agregar etiquetas personalizadas a los recursos, como el nombre del equipo de desarrollo. Activar las etiquetas de asignación de costos permite que AWS genere informes de facturación segmentados por equipo, proporcionando visibilidad sobre el gasto. Las etiquetas de asignación de costos permiten categorizar los recursos por equipos, proyectos o cualquier otra unidad organizativa. Una vez habilitadas, AWS Billing consolida la información en los informes de facturación para un análisis detallado de costos.\n\nOpciones incorrectas:\n\nCrear presupuestos en AWS Budgets y configurar alertas para cada equipo cuando su gasto supere un umbral predefinido - AWS Budgets es útil para monitorear costos y establecer alertas, pero no proporciona un desglose detallado de los costos por equipo. Su función principal es la gestión de presupuestos y alertas de gastos.\n\nUsar AWS Cost Explorer para filtrar y visualizar el gasto total según los recursos consumidos por cada equipo - AWS Cost Explorer permite visualizar costos y filtrar por recurso, pero no genera automáticamente informes organizados por equipo. Para una gestión eficiente, se requieren etiquetas de asignación de costos.\n\nConfigurar un Informe de Costos y Uso en AWS y exportarlo manualmente a una hoja de cálculo para clasificar los costos - El Informe de Costos y Uso de AWS proporciona datos detallados, pero no clasifica automáticamente los costos por equipo. Se necesitaría procesamiento manual adicional, lo cual es menos eficiente que usar etiquetas de costos.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #4"
+  },
+  {
+    "question": "Una empresa de comercio electrónico quiere optimizar la entrega de imágenes en su sitio web utilizando Amazon CloudFront.\n\nPara mejorar la experiencia del usuario, la empresa planea servir imágenes en formato AVIF a los navegadores que lo admitan y en formato PNG para aquellos que no lo soporten.\n\nAdicionalmente, desean agregar un encabezado personalizado en la respuesta para realizar un mejor seguimiento del tráfico de imágenes.\n\nComo arquitecto de soluciones, ¿qué estrategia recomendarías para cumplir con estos requisitos minimizando la sobrecarga operativa?",
+    "options": [
+      "A. Configurar comportamientos en CloudFront basados en el encabezado User-Agent. Utilizar funciones Lambda@Edge para modificar los encabezados de respuesta y servir el formato correcto",
+      "B. Implementar un servicio de conversión de imágenes en contenedores ECS con AWS Fargate e integrarlo con CloudFront. Usar funciones Lambda para modificar los encabezados de respuesta y servir el formato adecuado según el User-Agent",
+      "C. Crear múltiples distribuciones de CloudFront, cada una sirviendo un formato de imagen diferente (AVIF o PNG). Usar Route 53 para enrutar las solicitudes entrantes a la distribución adecuada según el User-Agent",
+      "D. Configurar una política de encabezados en CloudFront y definir reglas para que el formato de imagen se determine con base en el User-Agent en la solicitud"
+    ],
+    "correct": 0,
+    "hint": "Lambda@Edge permite interceptar las solicitudes y modificar las respuestas en el borde de la red de CloudFront, lo que significa que se pueden detectar los encabezados User-Agent y modificar la respuesta para servir el formato de imagen adecuado antes de que la solicitud llegue al origen.",
+    "explanation": "Opción correcta:\n\nConfigurar comportamientos en CloudFront basados en el encabezado User-Agent. Utilizar funciones Lambda@Edge para modificar los encabezados de respuesta y servir el formato correcto - Lambda@Edge permite interceptar las solicitudes y modificar las respuestas en el borde de la red de CloudFront, lo que significa que se pueden detectar los encabezados User-Agent y modificar la respuesta para servir el formato de imagen adecuado antes de que la solicitud llegue al origen. También permite agregar encabezados personalizados sin necesidad de infraestructura adicional. CloudFront puede almacenar en caché múltiples versiones de un mismo recurso en función de los encabezados configurados. Lambda@Edge proporciona flexibilidad para modificar solicitudes y respuestas en el borde de la red, reduciendo la latencia y mejorando la eficiencia de entrega de contenido.\n\nOpciones incorrectas:\n\nImplementar un servicio de conversión de imágenes en contenedores ECS con AWS Fargate e integrarlo con CloudFront. Usar funciones Lambda para modificar los encabezados de respuesta y servir el formato adecuado según el User-Agent - Configurar un servicio de conversión de imágenes en ECS con AWS Fargate introduce una sobrecarga operativa innecesaria. Lambda@Edge puede manejar esta lógica de conversión sin necesidad de mantener una infraestructura adicional.\n\nConfigurar una política de encabezados en CloudFront y definir reglas para que el formato de imagen se determine con base en el User-Agent en la solicitud - Las políticas de encabezados en CloudFront solo permiten controlar qué encabezados incluir o excluir en las respuestas, pero no pueden modificar dinámicamente los formatos de imagen basados en User-Agent.\n\nCrear múltiples distribuciones de CloudFront, cada una sirviendo un formato de imagen diferente (AVIF o PNG). Usar Route 53 para enrutar las solicitudes entrantes a la distribución adecuada según el User-Agent - Crear múltiples distribuciones de CloudFront para cada formato de imagen genera complejidad operativa innecesaria y no es una solución escalable. Lambda@Edge permite lograr el mismo resultado en una sola distribución de CloudFront.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #5"
+  },
+  {
+    "question": "Tanto los registros históricos como los datos de acceso frecuente se almacenan en un sistema de almacenamiento local en las instalaciones de la empresa. La cantidad de datos actuales está creciendo a un ritmo exponencial. Dado que la capacidad de almacenamiento está llegando a su límite, el Solutions Architect ha decidido mover los registros históricos a AWS para liberar espacio para los datos activos.\n\n¿Cuáles de las siguientes arquitecturas proporcionan la mejor solución en términos de costos y gestión operativa?",
+    "options": [
+      "A. Usar AWS DataSync para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Glacier Deep Archive como destino de los datos",
+      "B. Usar AWS Storage Gateway para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Glacier Deep Archive como destino de los datos",
+      "C. Usar AWS DataSync para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Standard como destino de los datos. Modificar la configuración de ciclo de vida de S3 para mover los datos de Standard a Amazon S3 Glacier Deep Archive después de 30 días",
+      "D. Usar AWS Storage Gateway para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Glacier como destino de los datos"
+    ],
+    "correct": 0,
+    "hint": "AWS DataSync es la solución más adecuada para transferir grandes volúmenes de datos históricos desde sistemas de almacenamiento en las instalaciones a AWS.",
+    "explanation": "Opción correcta:\n\nUsar AWS DataSync para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Glacier Deep Archive como destino de los datos - AWS DataSync es la solución más adecuada para transferir grandes volúmenes de datos históricos desde sistemas de almacenamiento en las instalaciones a AWS. Permite mover datos de manera rápida y eficiente a almacenamiento seguro y de bajo costo, como Amazon S3 Glacier Deep Archive, sin necesidad de modificar las aplicaciones existentes. Glacier Deep Archive es la opción más rentable para almacenar datos a largo plazo que rara vez se acceden.\n\nOpciones incorrectas:\n\nUsar AWS Storage Gateway para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Glacier como destino de los datos - AWS Storage Gateway no es la mejor opción para la migración de grandes volúmenes de datos, ya que está diseñado principalmente para almacenamiento híbrido, proporcionando acceso de baja latencia a los datos almacenados en AWS. No está optimizado para transferencias masivas de datos históricos.\n\nUsar AWS DataSync para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Standard como destino de los datos. Modificar la configuración de ciclo de vida de S3 para mover los datos de Standard a Amazon S3 Glacier Deep Archive después de 30 días - AWS DataSync permite transferir datos directamente a Amazon S3 Glacier Deep Archive sin necesidad de configurar reglas de ciclo de vida en S3. La opción mencionada implica un paso innecesario al primero mover los datos a S3 Standard y luego aplicar una política de ciclo de vida para trasladarlos a Glacier Deep Archive después de 30 días, lo que resulta en costos adicionales.\n\nUsar AWS Storage Gateway para mover los registros históricos de las instalaciones a AWS. Seleccionar Amazon S3 Glacier Deep Archive como destino de los datos - AWS Storage Gateway no es la mejor solución para la migración de registros históricos a AWS, ya que su propósito principal es proporcionar almacenamiento en caché y transferencia de datos optimizada para entornos híbridos.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #6"
+  },
+  {
+    "question": "Un arquitecto de soluciones está diseñando una solución de almacenamiento segura, rentable y altamente disponible para los datos de una empresa. Uno de los requisitos es garantizar que la versión anterior de un archivo se preserve y pueda recuperarse si se carga una versión modificada. Además, la empresa debe cumplir con estrictos requisitos normativos que exigen que los datos se mantengan en un estado inmutable durante al menos 3 años antes de ser archivados. Una vez archivados, los datos solo se accederán una vez al año.\n\n¿Cómo debe el arquitecto de soluciones construir la solución?",
+    "options": [
+      "A. Crear un bucket S3 Standard con versionado a nivel de objeto habilitado y configurar una regla de ciclo de vida que transfiera los archivos a Amazon S3 Glacier Deep Archive después de 3 años",
+      "B. Crear un bucket S3 Standard con S3 Object Lock en modo compliance habilitado y luego configurar una regla de ciclo de vida que transfiera los archivos a Amazon S3 Glacier Deep Archive después de 3 años",
+      "C. Crear un bucket S3 Standard y habilitar S3 Object Lock en modo governance",
+      "D. Crear un bucket S3 One-Zone-IA con versionado a nivel de objeto habilitado y configurar una regla de ciclo de vida que transfiera los archivos a Amazon S3 Glacier Deep Archive después de 3 años"
+    ],
+    "correct": 1,
+    "hint": "S3 Object Lock en modo compliance impide que los datos sean sobrescritos o eliminados por cualquier usuario, incluyendo el administrador de la cuenta de AWS, durante el período de retención requerido.",
+    "explanation": "Opción correcta:\n\nCrear un bucket S3 Standard con S3 Object Lock en modo compliance habilitado y luego configurar una regla de ciclo de vida que transfiera los archivos a Amazon S3 Glacier Deep Archive después de 3 años - S3 Object Lock en modo compliance impide que los datos sean sobrescritos o eliminados por cualquier usuario, incluyendo el administrador de la cuenta de AWS, durante el período de retención requerido. Esto es esencial para cumplir con normativas estrictas de almacenamiento inmutable.\n\nDespués de 3 años, los datos pueden moverse automáticamente a Amazon S3 Glacier Deep Archive utilizando reglas de ciclo de vida, lo que reduce costos sin comprometer la durabilidad de los datos.\n\nOpciones incorrectas:\n\nCrear un bucket S3 Standard con versionado a nivel de objeto habilitado y configurar una regla de ciclo de vida que transfiera los archivos a Amazon S3 Glacier Deep Archive después de 3 años - Habilitar el versionado en un bucket de S3 Standard ayuda a preservar versiones anteriores, pero no impide la modificación o eliminación de datos, lo que lo hace inadecuado para cumplir con requisitos regulatorios estrictos.\n\nCrear un bucket S3 One-Zone-IA con versionado a nivel de objeto habilitado y configurar una regla de ciclo de vida que transfiera los archivos a Amazon S3 Glacier Deep Archive después de 3 años - S3 One-Zone-IA no ofrece la misma durabilidad y disponibilidad que S3 Standard, lo que lo hace inapropiado para almacenar datos críticos que requieren cumplimiento normativo. Además, no incluye S3 Object Lock en modo compliance.\n\nCrear un bucket S3 Standard y habilitar S3 Object Lock en modo governance - S3 Object Lock en modo governance permite que ciertos usuarios con permisos adecuados eliminen el bloqueo, lo que podría no cumplir con requisitos regulatorios estrictos. El modo compliance es necesario para garantizar la inmutabilidad total.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #7"
+  },
+  {
+    "question": "Una empresa de comercio electrónico recibe diariamente grandes volúmenes de archivos de datos de ventas en formato .csv de sus socios externos.\n\nEstos archivos de datos se almacenan en un bucket de S3 para su procesamiento y generación de informes. La empresa quiere implementar una solución automatizada para convertir estos archivos .csv al formato Apache Parquet y almacenar el resultado en un nuevo bucket de S3 llamado blockstellart-data-transformed. El objetivo de esta nueva solución es mejorar el procesamiento de datos y las cargas de trabajo analíticas de la empresa, manteniendo bajos costos operativos.\n\n¿Cuál de las siguientes opciones debe implementarse para cumplir con estos requisitos con el MENOR esfuerzo operativo?",
+    "options": [
+      "A. Integrar Amazon EMR File System (EMRFS) con el bucket de origen en S3 para detectar automáticamente los nuevos archivos de datos. Usar Amazon EMR Serverless con Apache Spark para convertir los archivos .csv al formato Apache Parquet y almacenar el resultado en el bucket blockstellart-data-transformed",
+      "B. Usar AWS Glue Crawler para descubrir automáticamente los archivos de datos sin procesar en S3 y analizar su esquema. Crear un trabajo ETL programado en AWS Glue que convierta los archivos .csv al formato Apache Parquet y almacene los archivos procesados en el bucket blockstellart-data-transformed",
+      "C. Utilizar una definición de trabajo en AWS Batch con sintaxis Bash para convertir los archivos .csv al formato Apache Parquet. Configurar la ejecución automática del trabajo cuando un nuevo archivo .csv sea cargado en el bucket de origen",
+      "D. Usar notificaciones de eventos de Amazon S3 para activar una función AWS Lambda que convierta archivos .csv a Apache Parquet utilizando Apache Spark en un clúster de Amazon EMR. Almacenar los archivos procesados en el bucket blockstellart-data-transformed"
+    ],
+    "correct": 1,
+    "hint": "AWS Glue es un servicio ETL completamente administrado que facilita la clasificación, limpieza y movimiento de datos entre distintas fuentes y formatos.",
+    "explanation": "Opción correcta:\n\nUsar AWS Glue Crawler para descubrir automáticamente los archivos de datos sin procesar en S3 y analizar su esquema. Crear un trabajo ETL programado en AWS Glue que convierta los archivos .csv al formato Apache Parquet y almacene los archivos procesados en el bucket blockstellart-data-transformed - AWS Glue es un servicio ETL completamente administrado que facilita la clasificación, limpieza y movimiento de datos entre distintas fuentes y formatos. AWS Glue Crawler analiza automáticamente los archivos .csv en S3, detecta su esquema y genera un catálogo de datos. Luego, un trabajo ETL programado en AWS Glue puede convertir los archivos a Apache Parquet y almacenarlos en un nuevo bucket de S3 con un esfuerzo operativo mínimo.\n\nOpciones incorrectas:\n\nIntegrar Amazon EMR File System (EMRFS) con el bucket de origen en S3 para detectar automáticamente los nuevos archivos de datos. Usar Amazon EMR Serverless con Apache Spark para convertir los archivos .csv al formato Apache Parquet y almacenar el resultado en el bucket blockstellart-data-transformed - Amazon EMR Serverless puede ser una opción viable, pero configurar EMRFS para detectar nuevos archivos en S3 no es la solución óptima. AWS Glue es una opción más eficiente para esta tarea.\n\nUtilizar una definición de trabajo en AWS Batch con sintaxis Bash para convertir los archivos .csv al formato Apache Parquet. Configurar la ejecución automática del trabajo cuando un nuevo archivo .csv sea cargado en el bucket de origen - AWS Batch es más adecuado para administrar cargas de trabajo de procesamiento en contenedores. Su uso en este escenario introduciría una mayor complejidad operativa y requeriría una gestión manual de los trabajos.\n\nUsar notificaciones de eventos de Amazon S3 para activar una función AWS Lambda que convierta archivos .csv a Apache Parquet utilizando Apache Spark en un clúster de Amazon EMR. Almacenar los archivos procesados en el bucket blockstellart-data-transformed - Usar Amazon S3 con notificaciones de eventos para activar AWS Lambda y procesar los datos en un clúster EMR introduce costos adicionales y esfuerzos de configuración. EMR requiere administración y monitoreo, lo que no es ideal para una solución de bajo mantenimiento.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #8"
+  },
+  {
+    "question": "Una empresa de comercio electrónico opera una aplicación web sin servidor que debe interactuar con numerosas tablas de Amazon DynamoDB para cumplir con las solicitudes de usuarios. Es crítico que el rendimiento de la aplicación permanezca consistente y sin afectación mientras interactúa con estas tablas.\n\n¿Qué método proporciona la manera más eficiente operacionalmente de cumplir estos requisitos?",
+    "options": [
+      "A. AWS Glue con un conector de DynamoDB",
+      "B. AWS Lambda con Step Functions",
+      "C. AWS AppSync con múltiples fuentes de datos y resolvers",
+      "D. Amazon S3 con activadores de Lambda"
+    ],
+    "correct": 2,
+    "hint": "AWS AppSync permite crear APIs GraphQL totalmente gestionadas que pueden acceder simultáneamente a múltiples tablas de DynamoDB mediante resolvers.",
+    "explanation": "Opción correcta:\n\nAWS AppSync con múltiples fuentes de datos y resolvers - AWS AppSync permite crear APIs GraphQL totalmente gestionadas que pueden acceder simultáneamente a múltiples tablas de DynamoDB mediante resolvers. Es altamente eficiente operacionalmente, escalable y diseñado para acceso en tiempo real, ofreciendo exactamente los datos que la aplicación necesita sin afectar rendimiento.\n\nOpciones incorrectas:\n\nAWS Glue con un conector de DynamoDB - AWS Glue es para ETL y análisis, no para acceso en tiempo real desde una aplicación.\n\nAWS Lambda con Step Functions - Step Functions añade orquestación y complejidad innecesaria, aumentando latencia en consultas simples.\n\nAmazon S3 con activadores de Lambda - S3 + Lambda no tiene relación con consultas en DynamoDB y añadiría pasos innecesarios.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #9"
+  },
+  {
+    "question": "Una empresa quiere optimizar el proceso de creación de múltiples cuentas de AWS dentro de una AWS Organization. Cada unidad organizativa (OU) debe poder lanzar nuevas cuentas con configuraciones preaprobadas del equipo de seguridad, lo que permitirá estandarizar las configuraciones base y de red para todas las cuentas dentro de la organización.\n\n¿Qué solución requiere el menor esfuerzo para implementar?",
+    "options": [
+      "A. Configurar AWS Resource Access Manager (AWS RAM) para lanzar nuevas cuentas de AWS y estandarizar las configuraciones base y de red para cada unidad organizativa",
+      "B. Configurar un AWS Control Tower Landing Zone. Habilitar reglas de seguridad preconfiguradas para aplicar políticas o detectar violaciones",
+      "C. Centralizar la creación de cuentas de AWS utilizando AWS Systems Manager OpsCenter. Aplicar políticas y detectar violaciones en todas las cuentas de AWS usando AWS Security Hub",
+      "D. Configurar un agregador de AWS Config en la cuenta raíz de la organización para habilitar la agregación de datos multi-cuenta y multi-región. Implementar paquetes de conformidad para estandarizar las configuraciones base y de red en todas las cuentas"
+    ],
+    "correct": 1,
+    "hint": "AWS Control Tower proporciona una solución centralizada y automatizada para crear cuentas dentro de una organización en AWS.",
+    "explanation": "Opción correcta:\n\nConfigurar un AWS Control Tower Landing Zone. Habilitar reglas de seguridad preconfiguradas para aplicar políticas o detectar violaciones - AWS Control Tower proporciona una solución centralizada y automatizada para crear cuentas dentro de una organización en AWS. Establece reglas de seguridad preconfiguradas (guardrails) y permite definir configuraciones base para todas las cuentas nuevas, asegurando conformidad y reduciendo la sobrecarga operativa.\n\nOpciones incorrectas:\n\nCentralizar la creación de cuentas de AWS utilizando AWS Systems Manager OpsCenter. Aplicar políticas y detectar violaciones en todas las cuentas de AWS usando AWS Security Hub - AWS Systems Manager OpsCenter es un servicio diseñado para administrar incidentes y eventos operativos en recursos de AWS, pero no para la creación y gobernanza de cuentas dentro de una organización.\n\nConfigurar AWS Resource Access Manager (AWS RAM) para lanzar nuevas cuentas de AWS y estandarizar las configuraciones base y de red para cada unidad organizativa - AWS Resource Access Manager (RAM) permite compartir recursos entre cuentas de AWS, pero no es capaz de lanzar nuevas cuentas ni aplicar configuraciones predefinidas para gobernanza.\n\nConfigurar un agregador de AWS Config en la cuenta raíz de la organización para habilitar la agregación de datos multi-cuenta y multi-región. Implementar paquetes de conformidad para estandarizar las configuraciones base y de red en todas las cuentas - AWS Config permite monitorear y verificar la conformidad de los recursos dentro de una cuenta o varias cuentas en la organización, pero no facilita la creación de cuentas ni la aplicación automática de configuraciones de gobernanza.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #10"
+  },
+  {
+    "question": "Una empresa de software internacional proporciona a sus clientes soluciones y herramientas personalizadas diseñadas para recolección y análisis eficiente de datos en AWS. La empresa pretende gestionar centralmente y distribuir un conjunto estándar de soluciones y herramientas para las necesidades de autoservicio de sus clientes.\n\n¿Qué solución satisfaría mejor estos requisitos?",
+    "options": [
+      "A. Crear portafolios de AWS Service Catalog para los clientes",
+      "B. Crear stacks de AWS CloudFormation para los clientes",
+      "C. Crear documentos de AWS Systems Manager para los clientes",
+      "D. Crear reglas de AWS Config para los clientes"
+    ],
+    "correct": 0,
+    "hint": "AWS Service Catalog permite crear y gestionar portafolios centralizados de soluciones aprobadas, que los clientes pueden usar en modo autoservicio.",
+    "explanation": "Opción correcta:\n\nCrear portafolios de AWS Service Catalog para los clientes - AWS Service Catalog permite crear y gestionar portafolios centralizados de soluciones aprobadas, que los clientes pueden usar en modo autoservicio. Proporciona control de acceso, gobernanza, versiones y distribución centralizada, cumpliendo perfectamente con los requisitos de esta empresa.\n\nOpciones incorrectas:\n\nCrear stacks de AWS CloudFormation para los clientes - CloudFormation despliega infraestructura, pero no ofrece un catálogo autoservicio ni gestión centralizada de productos para múltiples clientes.\n\nCrear documentos de AWS Systems Manager para los clientes - Systems Manager Documents automatiza tareas en instancias, pero no sirve para distribuir soluciones completas como productos reutilizables para autoservicio.\n\nCrear reglas de AWS Config para los clientes - AWS Config es para auditoría y cumplimiento, no para distribuir herramientas ni gestionar soluciones estándar.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #11"
+  },
+  {
+    "question": "Una empresa lanzó un sitio web que acepta fotos de alta calidad y las convierte en un montaje de video descargable. El sitio web ofrece una cuenta gratuita y una cuenta premium que garantiza un procesamiento más rápido. Todas las solicitudes, tanto de miembros gratuitos como premium, se procesan a través de una única cola SQS y luego son manejadas por un grupo de instancias EC2 que generan los videos. La empresa necesita garantizar que los usuarios premium que pagaron por el servicio tengan mayor prioridad que los usuarios gratuitos.\n\n¿Cómo debería la empresa rediseñar su arquitectura para abordar este requisito?",
+    "options": [
+      "A. Para las solicitudes realizadas por miembros premium, establecer una prioridad más alta en la cola SQS para que sean procesadas antes que las solicitudes realizadas por miembros gratuitos",
+      "B. Usar Amazon Kinesis para procesar las fotos y generar el montaje de video en tiempo real",
+      "C. Crear una cola de SQS para los miembros gratuitos y otra para los miembros premium. Configurar las instancias EC2 para consumir mensajes de la cola premium primero y, si está vacía, obtener mensajes de la cola de SQS de los miembros gratuitos",
+      "D. Usar Amazon S3 para almacenar y procesar las fotos y luego generar el montaje de video posteriormente"
+    ],
+    "correct": 2,
+    "hint": "La mejor solución es crear dos colas de SQS separadas para cada tipo de miembro.",
+    "explanation": "Opción correcta:\n\nCrear una cola de SQS para los miembros gratuitos y otra para los miembros premium. Configurar las instancias EC2 para consumir mensajes de la cola premium primero y, si está vacía, obtener mensajes de la cola de SQS de los miembros gratuitos - La mejor solución es crear dos colas de SQS separadas para cada tipo de miembro. Las instancias EC2 pueden consultar primero la cola de SQS de los miembros premium y, una vez que se procesan esos mensajes, pueden comenzar a procesar los mensajes de los miembros gratuitos. Esto garantiza que los usuarios premium reciban prioridad sin afectar el flujo de procesamiento.\n\nOpciones incorrectas:\n\nUsar Amazon S3 para almacenar y procesar las fotos y luego generar el montaje de video posteriormente - Amazon S3 es un servicio de almacenamiento duradero y no un servicio de procesamiento de datos. No es adecuado para la gestión de colas ni para la priorización de solicitudes en este escenario.\n\nUsar Amazon Kinesis para procesar las fotos y generar el montaje de video en tiempo real - Amazon Kinesis se utiliza para el procesamiento de datos en tiempo real y no para la gestión de colas de mensajes. Este servicio no es aplicable en este caso, ya que el problema no se basa en el streaming de datos, sino en la priorización del procesamiento.\n\nPara las solicitudes realizadas por miembros premium, establecer una prioridad más alta en la cola SQS para que sean procesadas antes que las solicitudes realizadas por miembros gratuitos - No es posible establecer prioridades dentro de una sola cola SQS. Amazon SQS funciona en un modelo de procesamiento FIFO (First-In, First-Out) o en un enfoque estándar donde los mensajes se entregan al menos una vez sin prioridad específica. Para manejar prioridades, se deben usar múltiples colas.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #12"
+  },
+  {
+    "question": "Un arquitecto de soluciones está diseñando un sitio web de tres niveles que se alojará en un grupo de Auto Scaling de Amazon EC2 detrás de un Application Load Balancer (ALB) con acceso público a Internet. El sitio web almacenará datos en un clúster de bases de datos sin servidor de Amazon Aurora, que también se utilizará para generar informes mensuales.\n\nLa empresa requiere una topología de red que siga un enfoque por capas para reducir el impacto de configuraciones incorrectas en los grupos de seguridad o listas de control de acceso a la red. El filtrado web también debe estar habilitado para detener automáticamente el tráfico a URL maliciosas y para rechazar inmediatamente solicitudes provenientes de nombres de dominio completamente cualificados (FQDNs) en listas negras.\n\n¿Qué topología de red proporciona los recursos mínimos necesarios para que el sitio web funcione?",
+    "options": [
+      "A. Configurar un grupo de Auto Scaling de instancias EC2 detrás de un Application Load Balancer con un clúster de bases de datos sin servidor de Aurora para almacenar datos. Desplegar todos los recursos en una subred pública. Configurar reglas de enrutamiento en el Application Load Balancer para detener el tráfico hacia URL maliciosas y rechazar solicitudes de FQDNs en listas negras",
+      "B. Configurar un Application Load Balancer en una subred pública y alojar el grupo de Auto Scaling de instancias EC2 y el clúster de bases de datos sin servidor de Aurora en subredes privadas. Lanzar un AWS Network Firewall con la política de firewall adecuada para detener automáticamente el tráfico a URL maliciosas y rechazar solicitudes provenientes de FQDNs en listas negras. Redirigir el tráfico de red de la VPC a través de los endpoints del firewall",
+      "C. Configurar un Application Load Balancer al frente de un grupo de Auto Scaling de instancias EC2 con un clúster de Aurora Serverless DB para almacenar datos. Lanzar un NAT Gateway en una subred pública para restringir que servicios externos inicien conexiones a las instancias EC2 y rechazar inmediatamente las solicitudes de FQDNs no autorizados. Desplegar todos los demás recursos en subredes privadas",
+      "D. Configurar un Application Load Balancer y un NAT Gateway desplegados en subredes públicas. Lanzar el grupo de Auto Scaling de instancias EC2 y el clúster de bases de datos sin servidor de Aurora en subredes privadas. Integrar directamente AWS Network Firewall con el Application Load Balancer para detener automáticamente el tráfico hacia URL maliciosas y rechazar solicitudes de FQDNs en listas negras"
+    ],
+    "correct": 1,
+    "hint": "Esta opción sigue un enfoque de seguridad por capas recomendado en AWS.",
+    "explanation": "Opción correcta:\n\nConfigurar un Application Load Balancer en una subred pública y alojar el grupo de Auto Scaling de instancias EC2 y el clúster de bases de datos sin servidor de Aurora en subredes privadas. Lanzar un AWS Network Firewall con la política de firewall adecuada para detener automáticamente el tráfico a URL maliciosas y rechazar solicitudes provenientes de FQDNs en listas negras. Redirigir el tráfico de red de la VPC a través de los endpoints del firewall - Esta opción sigue un enfoque de seguridad por capas recomendado en AWS. Al colocar el Application Load Balancer en una subred pública y el grupo de Auto Scaling de EC2 junto con la base de datos en subredes privadas, se reduce la exposición a amenazas externas. Además, AWS Network Firewall proporciona un filtrado avanzado de tráfico que permite bloquear automáticamente solicitudes a URL maliciosas y rechazar tráfico desde dominios en listas negras. Redirigir el tráfico de la VPC a través de los endpoints del firewall ayuda a mantener un control centralizado de la seguridad de la red.\n\nOpciones incorrectas:\n\nConfigurar un Application Load Balancer al frente de un grupo de Auto Scaling de instancias EC2 con un clúster de Aurora Serverless DB para almacenar datos. Lanzar un NAT Gateway en una subred pública para restringir que servicios externos inicien conexiones a las instancias EC2 y rechazar inmediatamente las solicitudes de FQDNs no autorizados. Desplegar todos los demás recursos en subredes privadas - Aunque un NAT Gateway ayuda a restringir conexiones externas a instancias EC2 en subredes privadas, no tiene la capacidad de bloquear tráfico malicioso basado en URL o FQDNs en listas negras. Network Firewall es la solución recomendada para este propósito.\n\nConfigurar un grupo de Auto Scaling de instancias EC2 detrás de un Application Load Balancer con un clúster de bases de datos sin servidor de Aurora para almacenar datos. Desplegar todos los recursos en una subred pública. Configurar reglas de enrutamiento en el Application Load Balancer para detener el tráfico hacia URL maliciosas y rechazar solicitudes de FQDNs en listas negras - Alojar todos los recursos en una subred pública expone la infraestructura a riesgos de seguridad. Además, el balanceador de carga por sí solo no puede bloquear tráfico basado en URL maliciosas y FQDNs en listas negras.\n\nConfigurar un Application Load Balancer y un NAT Gateway desplegados en subredes públicas. Lanzar el grupo de Auto Scaling de instancias EC2 y el clúster de bases de datos sin servidor de Aurora en subredes privadas. Integrar directamente AWS Network Firewall con el Application Load Balancer para detener automáticamente el tráfico hacia URL maliciosas y rechazar solicitudes de FQDNs en listas negras - AWS Network Firewall no se puede integrar directamente con un Application Load Balancer. La integración debe hacerse a nivel de enrutamiento dentro de la VPC para controlar y filtrar el tráfico de manera efectiva.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #13"
+  },
+  {
+    "question": "Una empresa tiene una base de datos MySQL on-premises que necesita ser replicada en Amazon S3 en formato CSV. La base de datos eventualmente será migrada a un clúster de Amazon Aurora Serverless e integrada con un RDS Proxy para permitir que las aplicaciones web compartan conexiones a la base de datos. Dado que los datos no han sido completamente migrados, los cambios recientes en la base de datos on-premises deben transmitirse continuamente al bucket de S3. La empresa quiere una solución que requiera el menor esfuerzo de administración y sea altamente segura.\n\n¿Qué patrón de ingesta debe seleccionar un arquitecto de soluciones?",
+    "options": [
+      "A. Configurar una tarea de replicación completa con AWS Database Migration Service (AWS DMS). Crear un endpoint de AWS DMS con SSL utilizando AWS Network Firewall",
+      "B. Usar un clúster de AWS Snowball Edge para migrar datos a Amazon S3 y AWS DataSync para capturar cambios en los datos. Crear una clave de cifrado KMS personalizada para el trabajo de AWS Snowball Edge",
+      "C. Configurar una tarea de replicación completa y captura de cambios en datos (CDC) con AWS Database Migration Service (AWS DMS). Agregar un nuevo certificado de Autoridad Certificadora (CA) y crear un endpoint de AWS DMS con SSL",
+      "D. Usar AWS Schema Conversion Tool (AWS SCT) para convertir los datos de MySQL a CSV. Configurar AWS Application Migration Service (AWS MGN) para capturar cambios en la base de datos MySQL on-premises y enviarlos a Amazon S3"
+    ],
+    "correct": 2,
+    "hint": "AWS Database Migration Service (DMS) permite replicar datos de MySQL en Amazon S3 con una estrategia de replicación completa y captura de cambios en datos (CDC).",
+    "explanation": "Opción correcta:\n\nConfigurar una tarea de replicación completa y captura de cambios en datos (CDC) con AWS Database Migration Service (AWS DMS). Agregar un nuevo certificado de Autoridad Certificadora (CA) y crear un endpoint de AWS DMS con SSL - AWS Database Migration Service (DMS) permite replicar datos de MySQL en Amazon S3 con una estrategia de replicación completa y captura de cambios en datos (CDC). Utilizar CDC garantiza que los cambios recientes en la base de datos on-premises se repliquen continuamente en Amazon S3. Además, habilitar SSL y agregar un certificado de Autoridad Certificadora (CA) mejora la seguridad de la conexión con el endpoint de AWS DMS.\n\nOpciones incorrectas:\n\nConfigurar una tarea de replicación completa con AWS Database Migration Service (AWS DMS). Crear un endpoint de AWS DMS con SSL utilizando AWS Network Firewall - Un trabajo de replicación completa por sí solo no capturará cambios en la base de datos después de la migración inicial. AWS Network Firewall tampoco es necesario para la configuración SSL de AWS DMS.\n\nUsar AWS Schema Conversion Tool (AWS SCT) para convertir los datos de MySQL a CSV. Configurar AWS Application Migration Service (AWS MGN) para capturar cambios en la base de datos MySQL on-premises y enviarlos a Amazon S3 - AWS Schema Conversion Tool (SCT) solo se usa para convertir bases de datos a formatos compatibles con AWS y no para la replicación de cambios en datos. AWS Application Migration Service (AWS MGN) está diseñado para migraciones lift-and-shift de servidores, no para bases de datos.\n\nUsar un clúster de AWS Snowball Edge para migrar datos a Amazon S3 y AWS DataSync para capturar cambios en los datos. Crear una clave de cifrado KMS personalizada para el trabajo de AWS Snowball Edge - AWS Snowball Edge es más adecuado para migraciones de grandes volúmenes de datos, pero no para replicación continua de datos. AWS DataSync requiere pasos adicionales que AWS DMS puede simplificar.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #14"
+  },
+  {
+    "question": "Una empresa tiene dos instancias EC2 dentro de una Virtual Private Cloud (VPC), pero están desplegadas en diferentes subredes dentro de la misma zona de disponibilidad.\n\nUna instancia EC2 aloja un servidor de base de datos.\nLa otra instancia EC2 aloja un backend de aplicación que necesita conectarse con la base de datos.\nDebes asegurarte de que estas dos instancias puedan comunicarse correctamente dentro de la VPC.\n\n¿Qué aspectos debes verificar para garantizar la comunicación? (Selecciona DOS)",
+    "options": [
+      "A. Verificar si ambas instancias están en la misma zona de disponibilidad",
+      "B. Revisar las Network ACLs de ambas subredes para asegurarse de que no bloquean el tráfico entre las dos instancias",
+      "C. Verificar si los grupos de seguridad permiten la comunicación entre la aplicación y la base de datos en los puertos y protocolos correctos",
+      "D. Configurar una ruta por defecto en la tabla de enrutamiento que envíe tráfico interno a un Internet Gateway (IGW)",
+      "E. Habilitar un NAT Gateway en la VPC para permitir la comunicación interna entre las instancias EC2"
+    ],
+    "correct": [
+      1,
+      2
+    ],
+    "hint": "Los grupos de seguridad de AWS funcionan como firewalls a nivel de instancia y deben configurarse para permitir que la aplicación backend acceda a la base de datos en el puerto y protocolo adecuados.",
+    "explanation": "Opciones correctas:\n\nVerificar si los grupos de seguridad permiten la comunicación entre la aplicación y la base de datos en los puertos y protocolos correctos - Los grupos de seguridad de AWS funcionan como firewalls a nivel de instancia y deben configurarse para permitir que la aplicación backend acceda a la base de datos en el puerto y protocolo adecuados.\n\nRevisar las Network ACLs de ambas subredes para asegurarse de que no bloquean el tráfico entre las dos instancias - Las Network ACLs (NACLs) operan a nivel de subred y pueden bloquear o permitir tráfico entre instancias en diferentes subredes dentro de la misma VPC. Deben configurarse para permitir el tráfico entre la subred de la aplicación y la subred de la base de datos.\n\nPara asegurar la comunicación entre instancias en diferentes subredes dentro de la misma VPC, es fundamental verificar tanto los grupos de seguridad como las Network ACLs.\n\nLa tabla de enrutamiento solo afecta el tráfico entre redes externas o VPCs separadas, pero no afecta la conectividad dentro de una misma VPC.\n\nOpciones incorrectas:\n\nVerificar si ambas instancias están en la misma zona de disponibilidad - Las instancias EC2 pueden comunicarse sin problemas a través de la VPC incluso si están en diferentes zonas de disponibilidad, siempre que los grupos de seguridad y las Network ACLs lo permitan.\n\nHabilitar un NAT Gateway en la VPC para permitir la comunicación interna entre las instancias EC2 - Un NAT Gateway solo se usa para permitir que instancias en subredes privadas accedan a Internet, pero no es necesario para la comunicación interna dentro de la VPC.\n\nConfigurar una ruta por defecto en la tabla de enrutamiento que envíe tráfico interno a un Internet Gateway (IGW) - Un Internet Gateway (IGW) solo es necesario para permitir el tráfico saliente a Internet. No es necesario para la comunicación interna entre instancias dentro de la VPC.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #15"
+  },
+  {
+    "question": "Una empresa ejecuta una aplicación web multi-tier en una nube privada virtual (VPC) que no está conectada a su red corporativa. Se están conectando a la VPC a través de Internet para administrar la flota de instancias Amazon EC2 que se ejecutan en subredes públicas y privadas. El arquitecto de soluciones ha agregado un bastion host con acceso Microsoft Remote Desktop Protocol (RDP) a los grupos de seguridad de las instancias de la aplicación, pero la empresa quiere restringir aún más el acceso administrativo a todas las instancias en la VPC.\n\n¿Cuál de las siguientes opciones de implementación de bastion host cumplirá con este requisito?",
+    "options": [
+      "A. Implementar un bastion host con Windows en la subred privada con una dirección Elastic IP y restringir el acceso RDP al bastion solo desde las direcciones IP corporativas",
+      "B. Implementar un bastion host con Windows en la subred pública con una dirección Elastic IP y permitir el acceso SSH al bastion desde cualquier lugar",
+      "C. Implementar un bastion host con Windows en la red corporativa con acceso RDP a todas las instancias EC2 en la VPC",
+      "D. Implementar un bastion host con Windows en la subred pública con una dirección Elastic IP y permitir el acceso RDP solo desde las direcciones IP corporativas"
+    ],
+    "correct": 3,
+    "hint": "Un bastion host debe implementarse en una subred pública con una dirección Elastic IP para permitir la conexión desde la red corporativa a través de Internet.",
+    "explanation": "Opción correcta:\n\nImplementar un bastion host con Windows en la subred pública con una dirección Elastic IP y permitir el acceso RDP solo desde las direcciones IP corporativas - Un bastion host debe implementarse en una subred pública con una dirección Elastic IP para permitir la conexión desde la red corporativa a través de Internet. Para mejorar la seguridad, el acceso RDP debe estar restringido únicamente a las direcciones IP corporativas mediante reglas en el grupo de seguridad del bastion host.\n\nOpciones incorrectas:\n\nImplementar un bastion host con Windows en la subred pública con una dirección Elastic IP y permitir el acceso SSH al bastion desde cualquier lugar - Permitir acceso SSH desde cualquier lugar no es una buena práctica de seguridad. Además, como el bastion host es un sistema Windows, el acceso adecuado es mediante RDP, no SSH (que es más común en sistemas Linux).\n\nImplementar un bastion host con Windows en la subred privada con una dirección Elastic IP y restringir el acceso RDP al bastion solo desde las direcciones IP corporativas - Un bastion host debe ubicarse en una subred pública, no en una privada, ya que necesita un Elastic IP para permitir la conexión desde redes externas.\n\nImplementar un bastion host con Windows en la red corporativa con acceso RDP a todas las instancias EC2 en la VPC - No se implementa un bastion host en la red corporativa. Debe estar en la subred pública dentro de la VPC para proporcionar acceso seguro a las instancias EC2.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #16"
+  },
+  {
+    "question": "Una empresa tiene una arquitectura sin servidor compuesta por AWS Amplify, Amazon API Gateway y una función Lambda.\n\nLa aplicación está conectada a una instancia de base de datos Amazon RDS MySQL en una subred privada. Además, una URL de función Lambda (Lambda Function URL) se implementa como el endpoint HTTPS dedicado para la función, con el siguiente valor:\n\nhttps://joanstellart.lambda-url.us-west-2.on.aws/\n\nDurante los picos de tráfico, la base de datos genera un error de 'too many connections', impidiendo que los usuarios accedan a la aplicación.\n\n¿Qué solución podría implementar la empresa para resolver este problema?",
+    "options": [
+      "A. Aumentar el límite de tasa de API Gateway",
+      "B. Incrementar la memoria asignada a la función Lambda",
+      "C. Provisionar un RDS Proxy entre la función Lambda y la instancia de base de datos RDS",
+      "D. Aumentar el límite de concurrencia de la función Lambda"
+    ],
+    "correct": 2,
+    "hint": "Provisionar un RDS Proxy entre la función Lambda y la base de datos RDS ayuda a administrar un gran número de conexiones mediante el establecimiento de un pool de conexiones.",
+    "explanation": "Opción correcta:\n\nProvisionar un RDS Proxy entre la función Lambda y la instancia de base de datos RDS - Provisionar un RDS Proxy entre la función Lambda y la base de datos RDS ayuda a administrar un gran número de conexiones mediante el establecimiento de un pool de conexiones. Esto evita que la base de datos se sobrecargue con demasiadas conexiones simultáneas generadas por instancias Lambda en paralelo.\n\nOpciones incorrectas:\n\nAumentar el límite de tasa de API Gateway - Aumentar el límite de tasa de API Gateway solo permite que se realicen más solicitudes por cliente, pero no soluciona el problema de sobrecarga en la base de datos.\n\nIncrementar la memoria asignada a la función Lambda - Incrementar la memoria de la función Lambda solo haría que se ejecute más rápido, pero no resolvería el error de 'too many connections', ya que el problema está en la base de datos.\n\nAumentar el límite de concurrencia de la función Lambda - Aumentar el límite de concurrencia de la función Lambda permitiría que más solicitudes simultáneas se ejecuten en paralelo, lo que podría empeorar el problema al abrir más conexiones a la base de datos.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #17"
+  },
+  {
+    "question": "Un arquitecto de soluciones ha recibido la tarea de alojar un sitio web que consta de HTML, CSS y algunos archivos JavaScript. Las páginas web mostrarán varias imágenes de alta resolución. El sitio web debe tener tiempos de carga óptimos y ser capaz de responder a altas tasas de solicitudes.\n\n¿Cuál de las siguientes arquitecturas puede proporcionar la experiencia de carga más rápida y rentable?",
+    "options": [
+      "A. Alojar el sitio web en un servidor Nginx en una instancia EC2. Cargar las imágenes en un bucket de S3. Usar CloudFront como CDN para entregar las imágenes más cerca de los usuarios finales",
+      "B. Alojar el sitio web en un entorno AWS Elastic Beanstalk. Cargar las imágenes en un bucket de S3. Usar CloudFront como CDN para entregar las imágenes más cerca de los usuarios finales",
+      "C. Cargar los archivos HTML, CSS, JavaScript e imágenes en un único bucket de S3. Habilitar el hosting de sitios web. Crear una distribución de CloudFront y apuntar el dominio al endpoint del sitio web en S3",
+      "D. Lanzar un Auto Scaling Group utilizando una AMI con un servidor web Apache preconfigurado. Luego, configurar la política de escalado en consecuencia. Almacenar las imágenes en un Elastic Block Store. Finalmente, apuntar el endpoint de la instancia a AWS Global Accelerator"
+    ],
+    "correct": 2,
+    "hint": "Usar Amazon S3 para alojar un sitio web estático es una solución altamente escalable, económica y de alto rendimiento.",
+    "explanation": "Opción correcta:\n\nCargar los archivos HTML, CSS, JavaScript e imágenes en un único bucket de S3. Habilitar el hosting de sitios web. Crear una distribución de CloudFront y apuntar el dominio al endpoint del sitio web en S3 - Usar Amazon S3 para alojar un sitio web estático es una solución altamente escalable, económica y de alto rendimiento. Para mejorar aún más el rendimiento, integrar Amazon CloudFront permite una entrega rápida y segura de los archivos del sitio web a los usuarios finales, reduciendo la latencia y mejorando la experiencia del usuario.\n\nOpciones incorrectas:\n\nLanzar un Auto Scaling Group utilizando una AMI con un servidor web Apache preconfigurado. Luego, configurar la política de escalado en consecuencia. Almacenar las imágenes en un Elastic Block Store. Finalmente, apuntar el endpoint de la instancia a AWS Global Accelerator - Ejecutar un sitio web estático en una instancia EC2 con Auto Scaling y Global Accelerator introduce costos innecesarios y una complejidad operativa mayor. AWS S3 es la mejor solución para este caso.\n\nAlojar el sitio web en un entorno AWS Elastic Beanstalk. Cargar las imágenes en un bucket de S3. Usar CloudFront como CDN para entregar las imágenes más cerca de los usuarios finales - Elastic Beanstalk es útil para desplegar aplicaciones web dinámicas con backend, pero es excesivo para alojar un sitio web estático. Amazon S3 y CloudFront son opciones más eficientes.\n\nAlojar el sitio web en un servidor Nginx en una instancia EC2. Cargar las imágenes en un bucket de S3. Usar CloudFront como CDN para entregar las imágenes más cerca de los usuarios finales - Configurar manualmente un servidor Nginx en EC2 para alojar contenido estático es innecesario y costoso en comparación con S3 y CloudFront, que ofrecen escalabilidad automática y menor esfuerzo de administración.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #18"
+  },
+  {
+    "question": "Una empresa planea migrar su conjunto de aplicaciones en contenedores que actualmente se ejecutan on-premises a un servicio de contenedores en AWS. La solución debe ser agnóstica de la nube y utilizar una plataforma de código abierto que pueda administrar automáticamente las cargas de trabajo y los servicios en contenedores. También debe permitir el uso de la misma configuración y herramientas en distintos entornos de producción.\n\n¿Qué debe hacer el arquitecto de soluciones para realizar una migración adecuada y cumplir con este requisito?",
+    "options": [
+      "A. Migrar la aplicación a Amazon Container Registry (ECR) con instancias EC2 como nodos de trabajo",
+      "B. Migrar la aplicación a Amazon Elastic Container Service con tareas de ECS que usen el tipo de lanzamiento Amazon EC2",
+      "C. Migrar la aplicación a Amazon Elastic Kubernetes Service con nodos de trabajo EKS",
+      "D. Migrar la aplicación a Amazon Elastic Container Service con tareas de ECS que usen el tipo de lanzamiento AWS Fargate"
+    ],
+    "correct": 2,
+    "hint": "Amazon Elastic Kubernetes Service (EKS) es la mejor opción en este escenario porque Kubernetes es una plataforma de código abierto y agnóstica de la nube.",
+    "explanation": "Opción correcta:\n\nMigrar la aplicación a Amazon Elastic Kubernetes Service con nodos de trabajo EKS - Amazon Elastic Kubernetes Service (EKS) es la mejor opción en este escenario porque Kubernetes es una plataforma de código abierto y agnóstica de la nube. Esto permite que la empresa utilice la misma configuración y herramientas en diferentes entornos de producción, incluyendo on-premises, otras nubes o AWS. Amazon EKS proporciona un plano de control completamente administrado y escalable para Kubernetes, lo que facilita la administración de cargas de trabajo en contenedores.\n\nOpciones incorrectas:\n\nMigrar la aplicación a Amazon Container Registry (ECR) con instancias EC2 como nodos de trabajo - Amazon Elastic Container Registry (ECR) es solo un servicio de almacenamiento y administración de imágenes de contenedores, pero no proporciona un entorno de ejecución para la aplicación. No es una solución de orquestación de contenedores.\n\nMigrar la aplicación a Amazon Elastic Container Service con tareas de ECS que usen el tipo de lanzamiento Amazon EC2 - Amazon Elastic Container Service (ECS) con instancias EC2 no es una opción adecuada porque ECS es un servicio propietario de AWS. No es una plataforma de código abierto ni agnóstica de la nube, lo que limitaría la portabilidad de la aplicación si en el futuro la empresa decide migrar a otra nube o entorno on-premises.\n\nMigrar la aplicación a Amazon Elastic Container Service con tareas de ECS que usen el tipo de lanzamiento AWS Fargate - AWS Fargate es una opción sin servidor para la ejecución de contenedores dentro de ECS, pero ECS sigue siendo un servicio propietario de AWS. Como la empresa busca una solución basada en código abierto y agnóstica de la nube, Fargate no es la mejor elección.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #19"
+  },
+  {
+    "question": "Una empresa opera una aplicación de comercio electrónico en las regiones us-east-1 y eu-west-1. El arquitecto de soluciones necesita configurar una política de enrutamiento en Route 53 para garantizar que una mayor parte del tráfico proveniente de Estados Unidos y España sea dirigido al recurso en la región us-east-1.\n\n¿Qué política de enrutamiento debe usar para lograr esto?",
+    "options": [
+      "A. Enrutamiento geolocalizado (Geolocation Routing)",
+      "B. Enrutamiento ponderado (Weighted Routing)",
+      "C. Enrutamiento geoproximidad (Geoproximity Routing)",
+      "D. Enrutamiento basado en latencia (Latency Routing)"
+    ],
+    "correct": 2,
+    "hint": "El enrutamiento geoproximidad (Geoproximity Routing) en Route 53 permite dirigir tráfico en función de la ubicación del usuario y ajustar dinámicamente el alcance geográfico mediante un \"bias\".",
+    "explanation": "Opción correcta:\n\nEnrutamiento geoproximidad (Geoproximity Routing) - El enrutamiento geoproximidad (Geoproximity Routing) en Route 53 permite dirigir tráfico en función de la ubicación del usuario y ajustar dinámicamente el alcance geográfico mediante un \"bias\". En este escenario, se puede configurar un bias para que más tráfico de Estados Unidos y España se dirija a la región us-east-1, asegurando que los usuarios de estas áreas prefieran este recurso.\n\nOpciones incorrectas:\n\nEnrutamiento geolocalizado (Geolocation Routing) - El enrutamiento geolocalizado (Geolocation Routing) también enruta tráfico basado en la ubicación del usuario, pero no permite modificar el área de cobertura ni ajustar dinámicamente el tráfico mediante un bias.\n\nEnrutamiento basado en latencia (Latency Routing) - El enrutamiento basado en latencia (Latency Routing) dirige el tráfico a la región de AWS con la menor latencia para cada usuario, pero no garantiza que el tráfico de una ubicación específica sea enviado a un recurso en particular.\n\nEnrutamiento ponderado (Weighted Routing) - El enrutamiento ponderado (Weighted Routing) distribuye el tráfico entre varios recursos según valores de peso asignados manualmente, sin considerar la ubicación geográfica de los usuarios.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #20"
+  },
+  {
+    "question": "Una empresa de logística tiene dos VPCs: VPC-A y VPC-B conectadas mediante un enlace de peering. VPC-A contiene solo subredes privadas, mientras que VPC-B tiene solo subredes públicas.\n\nActualmente, la empresa utiliza una única conexión AWS Direct Connect con una interfaz virtual privada para conectar su red on-premises con VPC-A.\n\nPara mejorar la disponibilidad y redundancia de la conexión, ¿cuáles de las siguientes opciones son recomendadas? (Selecciona DOS)",
+    "options": [
+      "A. Implementar una segunda conexión AWS Direct Connect e interfaz virtual privada en la misma región de AWS para VPC-A",
+      "B. Establecer una VPN de hardware entre VPC-B y la red on-premises para proporcionar redundancia a VPC-A",
+      "C. Configurar una AWS Site-to-Site VPN (Customer Gateway ↔ Virtual Private Gateway/Transit Gateway de VPC-A) como respaldo de Direct Connect",
+      "D. Habilitar AWS Global Accelerator para mejorar la latencia de la conexión entre la red on-premises y VPC-A",
+      "E. Crear una nueva conexión AWS Direct Connect e interfaz virtual privada en la misma región, pero asociarla a VPC-B"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "hint": "Agregar una segunda conexión AWS Direct Connect en la misma región y asociarla a VPC-A mejora la tolerancia a fallos.",
+    "explanation": "Opciones correctas:\n\nImplementar una segunda conexión AWS Direct Connect e interfaz virtual privada en la misma región de AWS para VPC-A - Agregar una segunda conexión AWS Direct Connect en la misma región y asociarla a VPC-A mejora la tolerancia a fallos. Si la conexión primaria falla, la nueva conexión puede asumir el tráfico, garantizando la continuidad operativa.\n\nConfigurar una AWS Site-to-Site VPN (Customer Gateway ↔ Virtual Private Gateway/Transit Gateway de VPC-A) como respaldo de Direct Connect - Configurar una AWS Site-to-Site VPN entre la red on-premises y VPC-A proporciona una ruta de respaldo en caso de que falle Direct Connect. El túnel VPN termina en el Virtual Private Gateway (VGW) o Transit Gateway de VPC-A, por lo que no se requieren subredes públicas en VPC-A. Este es un enfoque recomendado por AWS para la alta disponibilidad en arquitecturas híbridas.\n\nOpciones incorrectas:\n\nCrear una nueva conexión AWS Direct Connect e interfaz virtual privada en la misma región, pero asociarla a VPC-B - Asociar una conexión Direct Connect a VPC-B no beneficia a VPC-A porque AWS VPC Peering no permite el enrutamiento transitorio. VPC-A no podría usar la conexión de VPC-B para comunicarse con la red on-premises.\n\nHabilitar AWS Global Accelerator para mejorar la latencia de la conexión entre la red on-premises y VPC-A - AWS Global Accelerator optimiza el enrutamiento a nivel global, pero no proporciona redundancia ni tolerancia a fallos en conexiones Direct Connect.\n\nEstablecer una VPN de hardware entre VPC-B y la red on-premises para proporcionar redundancia a VPC-A - Una VPN entre VPC-B y la red on-premises no solucionaría el problema de redundancia de VPC-A debido a que el peering de VPC no soporta el enrutamiento transitorio.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #21"
+  },
+  {
+    "question": "Una startup ha desarrollado un sitio web informativo que solo contiene contenido estático y lo ha alojado en un bucket de Amazon S3.\n\nLa startup ya dispone de un dominio personalizado registrado en Amazon Route 53 y necesita que los usuarios puedan acceder al sitio web mediante ese dominio.\n\n¿Cuáles de las siguientes configuraciones son necesarias para que Amazon Route 53 dirija tráfico al sitio web alojado en Amazon S3? (Selecciona DOS)",
+    "options": [
+      "A. Nombrar el bucket de S3 con el mismo nombre que el dominio registrado",
+      "B. Configurar políticas de acceso público en Amazon S3 con reglas de control de versiones habilitadas",
+      "C. Crear un registro Alias de tipo A en Route 53 que apunte al sitio web alojado en el bucket de S3",
+      "D. Configurar un conjunto de registros de tipo 'SRV'",
+      "E. Habilitar la replicación de objetos de S3 en múltiples regiones"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "hint": "Para que Route 53 dirija tráfico al sitio web estático, se debe crear un registro Alias de tipo A en la zona alojada del dominio.",
+    "explanation": "Opciones correctas:\n\nCrear un registro Alias de tipo A en Route 53 que apunte al sitio web alojado en el bucket de S3 - Para que Route 53 dirija tráfico al sitio web estático, se debe crear un registro Alias de tipo A en la zona alojada del dominio. El registro debe apuntar al bucket de Amazon S3 configurado para alojamiento de sitios web estáticos.\n\nNombrar el bucket de S3 con el mismo nombre que el dominio registrado - El nombre del bucket de S3 debe coincidir exactamente con el nombre del dominio o subdominio que se desea utilizar. Por ejemplo, para usar miexample.com, el bucket debe llamarse miexample.com.\n\nAdemás, el bucket debe tener habilitado el alojamiento de sitios web estáticos y contar con los permisos necesarios para que los usuarios puedan acceder al contenido del sitio.\n\nOpciones incorrectas:\n\nConfigurar un conjunto de registros de tipo 'SRV' - Los registros SRV se utilizan para localizar servicios concretos, como algunos servicios de mensajería o VoIP. No se utilizan para enrutar un dominio web hacia un sitio estático alojado en Amazon S3.\n\nHabilitar la replicación de objetos de S3 en múltiples regiones - La replicación entre regiones permite copiar objetos de un bucket a otro, pero no es necesaria para que Route 53 dirija tráfico hacia un sitio web estático en S3.\n\nConfigurar políticas de acceso público en Amazon S3 con reglas de control de versiones habilitadas - El acceso público puede ser necesario cuando se utiliza directamente el endpoint de sitio web de S3, pero el control de versiones no tiene ninguna relación con el enrutamiento DNS desde Route 53.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #22"
+  },
+  {
+    "question": "Una empresa de medios digitales comparte contenido estático con sus usuarios premium en todo el mundo y también con sus socios que distribuyen sus archivos multimedia. La empresa busca formas de reducir los costos de sus servidores y entregar de manera segura sus datos a sus clientes globalmente con baja latencia.\n\n¿Qué combinación de servicios debe utilizarse para proporcionar la arquitectura más adecuada y rentable? (Selecciona DOS)",
+    "options": [
+      "A. AWS Fargate",
+      "B. Amazon CloudFront",
+      "C. AWS Global Accelerator",
+      "D. AWS Lambda",
+      "E. Amazon S3"
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "hint": "Amazon S3 es un servicio de almacenamiento de objetos altamente escalable, duradero y rentable.",
+    "explanation": "Opciones correctas:\n\nAmazon S3 - Amazon S3 es un servicio de almacenamiento de objetos altamente escalable, duradero y rentable. Es ideal para almacenar contenido estático como imágenes, videos y archivos multimedia, lo que lo convierte en la mejor opción para servir datos a los clientes.\n\nAmazon CloudFront - Amazon CloudFront es una red de distribución de contenido (CDN) que acelera la entrega de contenido estático y dinámico a nivel mundial. Se integra perfectamente con Amazon S3 y reduce los costos de transferencia de datos, al tiempo que mejora la seguridad y la latencia mediante el uso de ubicaciones de borde globales.\n\nOpciones incorrectas:\n\nAWS Global Accelerator - AWS Global Accelerator está diseñado para mejorar la disponibilidad y el rendimiento de aplicaciones no HTTP, como juegos en línea (UDP), IoT (MQTT) o voz sobre IP. No es la mejor opción para distribuir contenido estático, ya que CloudFront es el servicio adecuado para este caso de uso.\n\nAWS Lambda - AWS Lambda es un servicio sin servidor que ejecuta código en respuesta a eventos. Aunque es rentable, no está diseñado para almacenar ni distribuir contenido estático. La combinación óptima en este escenario es S3 y CloudFront.\n\nAWS Fargate - AWS Fargate es un servicio de cómputo sin servidor para contenedores, útil para ejecutar aplicaciones en ECS y EKS. No es rentable ni adecuado para almacenar y servir contenido estático en comparación con Amazon S3 y CloudFront.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #23"
+  },
+  {
+    "question": "Una aplicación se ejecuta en instancias de Amazon EC2 a través de múltiples Zonas de Disponibilidad. Las instancias se ejecutan en un grupo de Auto Scaling de Amazon EC2 detrás de un Application Load Balancer. La aplicación rinde mejor cuando la utilización de CPU de las instancias de EC2 está en o cerca del 40%.\n\n¿Qué debe hacer un arquitecto de soluciones para mantener el rendimiento deseado a través de todas las instancias en el grupo?",
+    "options": [
+      "A. Usar una función de AWS Lambda para actualizar la capacidad deseada del grupo de Auto Scaling",
+      "B. Usar acciones de escalado programadas para escalar hacia arriba y hacia abajo el grupo de Auto Scaling",
+      "C. Usar una política de seguimiento de objetivos para escalar dinámicamente el grupo de Auto Scaling",
+      "D. Usar una política de escalado simple para escalar dinámicamente el grupo de Auto Scaling"
+    ],
+    "correct": 2,
+    "hint": "Una política de seguimiento de objetivos permite definir una métrica (como la utilización de CPU) y un valor objetivo (40%).",
+    "explanation": "Opción correcta:\n\nUsar una política de seguimiento de objetivos para escalar dinámicamente el grupo de Auto Scaling - Una política de seguimiento de objetivos permite definir una métrica (como la utilización de CPU) y un valor objetivo (40%). El Auto Scaling ajusta automáticamente la capacidad para mantener la métrica alrededor del objetivo, respondiendo de forma dinámica a los cambios en la carga.\n\nOpciones incorrectas:\n\nUsar una función de AWS Lambda para actualizar la capacidad deseada del grupo de Auto Scaling - Lambda no es necesario para modificar capacidad; Auto Scaling ya puede hacerlo automáticamente.\n\nUsar una política de escalado simple para escalar dinámicamente el grupo de Auto Scaling - Las políticas simples dependen de umbrales estáticos y no mantienen la métrica en un valor objetivo.\n\nUsar acciones de escalado programadas para escalar hacia arriba y hacia abajo el grupo de Auto Scaling - El escalado programado no responde a cambios dinámicos en la carga.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #24"
+  },
+  {
+    "question": "Una agencia gubernamental ha desarrollado un sistema de análisis de inteligencia, con entornos separados para desarrollo y producción en AWS. Un analista de datos tiene permisos en la cuenta de desarrollo, pero ha recibido autorización temporal para acceder a la cuenta de producción con privilegios limitados a los servicios de Amazon EC2 y Amazon S3. El acceso debe ser restringido a un período específico y no debe requerir la creación de credenciales permanentes.\n\n¿Qué servicio de AWS proporciona credenciales temporales seguras para cumplir con este requisito?",
+    "options": [
+      "A. Crear un usuario IAM con permisos restringidos y eliminarlo manualmente después del período de acceso",
+      "B. Usar AWS Cognito para generar tokens JWT de autenticación temporal",
+      "C. Usar AWS Security Token Service (STS) para emitir credenciales temporales con AssumeRole",
+      "D. Configurar AWS IAM Identity Center para administrar el acceso temporal entre cuentas"
+    ],
+    "correct": 2,
+    "hint": "AWS Security Token Service (STS) permite generar credenciales temporales para acceder a AWS, sin necesidad de crear usuarios IAM permanentes.",
+    "explanation": "Opción correcta:\n\nUsar AWS Security Token Service (STS) para emitir credenciales temporales con AssumeRole - AWS Security Token Service (STS) permite generar credenciales temporales para acceder a AWS, sin necesidad de crear usuarios IAM permanentes. Mediante AssumeRole, el usuario en la cuenta de desarrollo puede obtener acceso temporal a la cuenta de producción con permisos específicos para EC2 y S3, asegurando un control granular y un acceso restringido por tiempo.\n\nOpciones incorrectas:\n\nUsar AWS Cognito para generar tokens JWT de autenticación temporal - AWS Cognito emite JSON Web Tokens (JWT) para autenticación en aplicaciones web y móviles, pero no proporciona credenciales temporales para acceder a los servicios de AWS.\n\nConfigurar AWS IAM Identity Center para administrar el acceso temporal entre cuentas - AWS IAM Identity Center facilita la autenticación centralizada para múltiples cuentas, pero no genera credenciales temporales como STS.\n\nCrear un usuario IAM con permisos restringidos y eliminarlo manualmente después del período de acceso - Crear un usuario IAM temporalmente y luego eliminarlo manualmente es una mala práctica, ya que introduce riesgos de seguridad y requiere gestión manual. STS es la solución recomendada para accesos temporales controlados.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #25"
+  },
+  {
+    "question": "El equipo de IT de una empresa ha solicitado una estrategia automatizada para realizar copias de seguridad de todos los volúmenes EBS de las instancias EC2 como parte del Plan de Continuidad del Negocio. El Director de TI ha enfatizado la importancia de una solución rápida, rentable y sin intervención manual para la gestión de estos respaldos.\n\n¿Cuál es la mejor opción para cumplir con estos requisitos?",
+    "options": [
+      "A. Usar Amazon Data Lifecycle Manager (DLM) para automatizar la creación y administración de snapshots de EBS",
+      "B. Implementar Amazon Storage Gateway y usarlo para almacenar los respaldos de volúmenes EBS en servidores locales",
+      "C. Configurar una política de ciclo de vida en S3 para almacenar copias de seguridad automáticas de los volúmenes EBS",
+      "D. Crear un script en AWS CLI que ejecute 'create-snapshot' en intervalos programados mediante un cron job"
+    ],
+    "correct": 0,
+    "hint": "Amazon Data Lifecycle Manager (DLM) permite automatizar la creación y administración de snapshots de volúmenes EBS sin necesidad de programación manual.",
+    "explanation": "Opción correcta:\n\nUsar Amazon Data Lifecycle Manager (DLM) para automatizar la creación y administración de snapshots de EBS - Amazon Data Lifecycle Manager (DLM) permite automatizar la creación y administración de snapshots de volúmenes EBS sin necesidad de programación manual.\n\nDLM simplifica la gestión de copias de seguridad al permitir la configuración de políticas de retención, eliminación y programación de snapshots, optimizando costos y cumplimiento.\n\nOpciones incorrectas:\n\nConfigurar una política de ciclo de vida en S3 para almacenar copias de seguridad automáticas de los volúmenes EBS - Amazon S3 no tiene una política de ciclo de vida para administrar snapshots de volúmenes EBS. Las reglas de ciclo de vida de S3 solo aplican a objetos almacenados en S3, pero no a volúmenes EBS.\n\nCrear un script en AWS CLI que ejecute 'create-snapshot' en intervalos programados mediante un cron job - Crear un script con AWS CLI y programar tareas para ejecutar 'create-snapshot' puede ser una alternativa funcional, pero requiere administración y mantenimiento manual. DLM ofrece una solución más eficiente y sin intervención manual.\n\nImplementar Amazon Storage Gateway y usarlo para almacenar los respaldos de volúmenes EBS en servidores locales - Amazon Storage Gateway está diseñado para la integración de almacenamiento híbrido con centros de datos locales, pero no es la mejor opción para gestionar snapshots de volúmenes EBS en AWS.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #26"
+  },
+  {
+    "question": "Una empresa tiene una red de cámaras de vigilancia instaladas dentro de las instalaciones de su centro de datos. La gerencia quiere aprovechar la Inteligencia Artificial para monitorear y detectar el acceso no autorizado de personas a áreas restringidas. Si se detecta una persona no autorizada, el equipo de seguridad debe recibir una alerta por SMS.\n\n¿Qué solución satisface este requisito?",
+    "options": [
+      "A. Reemplazar las cámaras existentes con dispositivos AWS IoT. Cargar un modelo de detección facial en los dispositivos IoT y enviarlos a AWS Control Tower para verificación y notificación",
+      "B. Configurar Amazon Elastic Transcoder para transmitir en vivo las grabaciones de las cámaras. Usar Amazon Kendra para detectar personas autorizadas. Configurar los números de teléfono del equipo de seguridad como suscriptores de un tema de SNS",
+      "C. Configurar Amazon Managed Service for Prometheus para transmitir en vivo las grabaciones de las cámaras. Usar Amazon Fraud Detector para detectar personas no autorizadas. Configurar los números de teléfono del equipo de seguridad como suscriptores de un tema de SNS",
+      "D. Usar Amazon Kinesis Video para transmitir en vivo las grabaciones de las cámaras. Usar Amazon Rekognition para detectar a las personas autorizadas. Configurar los números de teléfono del equipo de seguridad como suscriptores de un tema de SNS"
+    ],
+    "correct": 3,
+    "hint": "Amazon Kinesis Video Streams permite transmitir de manera segura video en vivo desde dispositivos conectados a AWS, donde puede ser analizado con Machine Learning (ML) o almacenado para reproducción y procesamiento.",
+    "explanation": "Opción correcta:\n\nUsar Amazon Kinesis Video para transmitir en vivo las grabaciones de las cámaras. Usar Amazon Rekognition para detectar a las personas autorizadas. Configurar los números de teléfono del equipo de seguridad como suscriptores de un tema de SNS - Amazon Kinesis Video Streams permite transmitir de manera segura video en vivo desde dispositivos conectados a AWS, donde puede ser analizado con Machine Learning (ML) o almacenado para reproducción y procesamiento. Amazon Rekognition Video puede detectar objetos, escenas y rostros en videos en tiempo real, lo que permite identificar a personas autorizadas y alertar al equipo de seguridad a través de Amazon SNS en caso de detección de personas no autorizadas.\n\nOpciones incorrectas:\n\nConfigurar Amazon Elastic Transcoder para transmitir en vivo las grabaciones de las cámaras. Usar Amazon Kendra para detectar personas autorizadas. Configurar los números de teléfono del equipo de seguridad como suscriptores de un tema de SNS - Amazon Elastic Transcoder no es una herramienta para transmisión en vivo ni para detección de personas; su propósito es convertir archivos multimedia de un formato a otro. Además, Amazon Kendra es un servicio de búsqueda inteligente y no se puede utilizar para la detección facial.\n\nReemplazar las cámaras existentes con dispositivos AWS IoT. Cargar un modelo de detección facial en los dispositivos IoT y enviarlos a AWS Control Tower para verificación y notificación - AWS IoT no es un servicio de videovigilancia ni está diseñado para reemplazar cámaras de seguridad. Además, AWS Control Tower es un servicio para la gobernanza y administración de múltiples cuentas en AWS, no para la verificación de videos en vivo.\n\nConfigurar Amazon Managed Service for Prometheus para transmitir en vivo las grabaciones de las cámaras. Usar Amazon Fraud Detector para detectar personas no autorizadas. Configurar los números de teléfono del equipo de seguridad como suscriptores de un tema de SNS - Amazon Managed Service for Prometheus es un servicio de monitoreo para entornos en contenedores, pero no es capaz de transmitir video en vivo. Amazon Fraud Detector es una herramienta diseñada para identificar actividades fraudulentas, como fraudes en pagos y creación de cuentas falsas, y no está diseñado para analizar transmisiones en vivo para detectar accesos no autorizados.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #27"
+  },
+  {
+    "question": "Una empresa planea realizar una auditoría de seguridad de su red. La aplicación web está alojada en un grupo de Auto Scaling de instancias EC2 con un Application Load Balancer al frente para distribuir uniformemente el tráfico entrante.\n\nUn arquitecto de soluciones ha sido asignado para mejorar la postura de seguridad de la infraestructura en la nube de la empresa y minimizar el impacto de ataques DDoS en sus recursos.\n\n¿Cuál de las siguientes opciones es la solución más efectiva que debe implementarse?",
+    "options": [
+      "A. Configurar una distribución de Amazon CloudFront y establecer un Network Load Balancer como el origen. Usar Amazon GuardDuty para bloquear hosts sospechosos según sus hallazgos de seguridad. Configurar una función AWS Lambda personalizada que procese los registros de seguridad e invoque Amazon SNS para notificaciones",
+      "B. Configurar una distribución de Amazon CloudFront y establecer un Application Load Balancer como el origen. Crear una regla ACL basada en tasa utilizando AWS WAF y asociarla con Amazon CloudFront",
+      "C. Configurar una distribución de Amazon CloudFront y establecer un Network Load Balancer como el origen. Usar VPC Flow Logs para monitorear patrones de tráfico anormales. Configurar una función AWS Lambda personalizada que procese los registros de flujo e invoque Amazon SNS para notificaciones",
+      "D. Configurar una distribución de Amazon CloudFront y establecer un Application Load Balancer como el origen. Crear una regla de grupo de seguridad y denegar todas las direcciones sospechosas. Usar Amazon SNS para notificaciones"
+    ],
+    "correct": 1,
+    "hint": "AWS WAF (Web Application Firewall) protege contra ataques de aplicaciones web, incluyendo DDoS a nivel de aplicación.",
+    "explanation": "Opción correcta:\n\nConfigurar una distribución de Amazon CloudFront y establecer un Application Load Balancer como el origen. Crear una regla ACL basada en tasa utilizando AWS WAF y asociarla con Amazon CloudFront - AWS WAF (Web Application Firewall) protege contra ataques de aplicaciones web, incluyendo DDoS a nivel de aplicación. Utilizar reglas ACL basadas en tasa permite bloquear automáticamente direcciones IP sospechosas cuando exceden un umbral definido. Integrar AWS WAF con Amazon CloudFront proporciona protección avanzada contra ataques DDoS, minimizando el impacto en la infraestructura.\n\nOpciones incorrectas:\n\nConfigurar una distribución de Amazon CloudFront y establecer un Application Load Balancer como el origen. Crear una regla de grupo de seguridad y denegar todas las direcciones sospechosas. Usar Amazon SNS para notificaciones - Bloquear direcciones manualmente a través de un grupo de seguridad no es una solución sostenible para mitigar ataques DDoS, ya que estos pueden generar una gran cantidad de paquetes con direcciones IP dinámicas.\n\nConfigurar una distribución de Amazon CloudFront y establecer un Network Load Balancer como el origen. Usar Amazon GuardDuty para bloquear hosts sospechosos según sus hallazgos de seguridad. Configurar una función AWS Lambda personalizada que procese los registros de seguridad e invoque Amazon SNS para notificaciones - Amazon GuardDuty es un servicio de detección de amenazas, pero no bloquea automáticamente tráfico sospechoso. En este escenario, AWS WAF sería la mejor solución para mitigar ataques HTTP flood.\n\nConfigurar una distribución de Amazon CloudFront y establecer un Network Load Balancer como el origen. Usar VPC Flow Logs para monitorear patrones de tráfico anormales. Configurar una función AWS Lambda personalizada que procese los registros de flujo e invoque Amazon SNS para notificaciones - VPC Flow Logs permite monitorear tráfico de red, pero no puede bloquear automáticamente tráfico malicioso. No es la mejor opción para mitigar ataques DDoS en comparación con AWS WAF.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #28"
+  },
+  {
+    "question": "Una empresa ha desarrollado una aplicación que se ejecuta en AWS Fargate y utiliza Amazon RDS con Multi-AZ para su base de datos.\n\nEl equipo de seguridad ha solicitado que todas las credenciales de la base de datos, claves API y otros secretos estén cifrados y se roten periódicamente para minimizar riesgos de seguridad.\n\nLa aplicación debe poder recuperar automáticamente las credenciales actualizadas sin necesidad de redeploys manuales.\n\n¿Cuál de las siguientes opciones es la más adecuada para cumplir con estos requisitos?",
+    "options": [
+      "A. Generar credenciales en la aplicación en cada inicio y almacenarlas temporalmente en una tabla de Amazon DynamoDB con cifrado habilitado",
+      "B. Almacenar las credenciales en AWS Key Management Service (KMS) y permitir que las tareas Fargate las descifren cada vez que inicien",
+      "C. Usar AWS Secrets Manager para almacenar y cifrar las credenciales de la base de datos y claves API. Habilitar la rotación automática de credenciales y configurar la aplicación para obtenerlas en tiempo real",
+      "D. Almacenar las credenciales en AWS Systems Manager Parameter Store como SecureString. Configurar una función Lambda que actualice las credenciales en la aplicación cada vez que sean rotadas"
+    ],
+    "correct": 2,
+    "hint": "AWS Secrets Manager es la mejor opción para almacenar, cifrar y gestionar secretos de forma segura.",
+    "explanation": "Opción correcta:\n\nUsar AWS Secrets Manager para almacenar y cifrar las credenciales de la base de datos y claves API. Habilitar la rotación automática de credenciales y configurar la aplicación para obtenerlas en tiempo real - AWS Secrets Manager es la mejor opción para almacenar, cifrar y gestionar secretos de forma segura. Proporciona rotación automática de credenciales y permite que la aplicación acceda a la última versión en tiempo real sin intervención manual. AWS Secrets Manager permite la recuperación automática de credenciales en aplicaciones, eliminando la necesidad de reinicios cuando se actualizan. La integración con RDS permite que AWS Secrets Manager administre y rote credenciales sin interrupciones en la aplicación.\n\nOpciones incorrectas:\n\nAlmacenar las credenciales en AWS Systems Manager Parameter Store como SecureString. Configurar una función Lambda que actualice las credenciales en la aplicación cada vez que sean rotadas - Aunque AWS Systems Manager Parameter Store admite SecureString, no permite la rotación automática nativa de credenciales sin intervención adicional mediante una función Lambda o scripts personalizados.\n\nAlmacenar las credenciales en AWS Key Management Service (KMS) y permitir que las tareas Fargate las descifren cada vez que inicien - AWS KMS es un servicio para gestionar claves de cifrado, pero no para almacenar y rotar secretos como credenciales de bases de datos o claves API.\n\nGenerar credenciales en la aplicación en cada inicio y almacenarlas temporalmente en una tabla de Amazon DynamoDB con cifrado habilitado - Almacenar credenciales en DynamoDB no es una práctica recomendada, ya que no está diseñado para la gestión segura de secretos ni ofrece rotación automática integrada.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #29"
+  },
+  {
+    "question": "Una empresa tiene una aplicación que envía continuamente documentos cifrados a Amazon S3. La empresa requiere que la configuración de acceso a los datos cumpla con estrictos estándares de cumplimiento. También deben recibir alertas si existe algún riesgo de acceso no autorizado o patrones de acceso sospechosos.\n\n¿Qué paso se necesita para cumplir con estos requisitos?",
+    "options": [
+      "A. Usar Amazon Inspector para alertar cuando se detecte una violación de seguridad en S3",
+      "B. Usar Amazon GuardDuty para monitorear actividad maliciosa en S3",
+      "C. Usar Amazon Rekognition para monitorear y reconocer patrones en S3",
+      "D. Usar AWS CloudTrail para monitorear y detectar patrones de acceso en S3"
+    ],
+    "correct": 1,
+    "hint": "Amazon GuardDuty puede generar hallazgos basados en actividades sospechosas, como solicitudes provenientes de direcciones IP maliciosas, cambios en políticas de buckets/ACLs para exponer un bucket de S3 al público, o patrones de llamadas a la API sospechosos que intentan descubrir permisos incorrectamente configurados en un bucket.",
+    "explanation": "Opción correcta:\n\nUsar Amazon GuardDuty para monitorear actividad maliciosa en S3 - Amazon GuardDuty puede generar hallazgos basados en actividades sospechosas, como solicitudes provenientes de direcciones IP maliciosas, cambios en políticas de buckets/ACLs para exponer un bucket de S3 al público, o patrones de llamadas a la API sospechosos que intentan descubrir permisos incorrectamente configurados en un bucket. GuardDuty utiliza una combinación de detección de anomalías, aprendizaje automático e inteligencia de amenazas actualizada continuamente para identificar actividades maliciosas en S3.\n\nOpciones incorrectas:\n\nUsar Amazon Rekognition para monitorear y reconocer patrones en S3 - Amazon Rekognition no es una herramienta de seguridad para S3. Su función principal es identificar objetos, personas, texto, escenas y actividades en imágenes o videos, así como detectar contenido inapropiado.\n\nUsar AWS CloudTrail para monitorear y detectar patrones de acceso en S3 - AWS CloudTrail puede rastrear llamadas a la API dentro de AWS, incluidas aquellas realizadas mediante la Consola de Administración de AWS, AWS SDKs, herramientas de línea de comandos y otros servicios de AWS. Sin embargo, su propósito principal no es monitorear ni detectar patrones de acceso sospechosos en S3, sino proporcionar auditoría operativa, gobernanza y análisis de riesgos.\n\nUsar Amazon Inspector para alertar cuando se detecte una violación de seguridad en S3 - Amazon Inspector es una herramienta automatizada de evaluación de seguridad que ayuda a mejorar la seguridad y el cumplimiento de aplicaciones desplegadas en AWS, pero no se usa para monitorear actividad maliciosa en S3.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #30"
+  },
+  {
+    "question": "Una empresa de logística opera una base de datos Oracle on-premises que debe integrarse con su entorno AWS dentro de una VPC. Para establecer una conexión segura entre ambas infraestructuras, han decidido implementar una VPN site-to-site.\n\n¿Qué requisito debe configurarse fuera de la VPC para que la conexión VPN site-to-site sea exitosa?",
+    "options": [
+      "A. Asignar una dirección Elastic IP (EIP) a un Virtual Private Gateway en AWS",
+      "B. Configurar un AWS Transit Gateway y adjuntarlo a la VPC para permitir la conectividad VPN",
+      "C. Configurar una dirección IP pública y enrutada en Internet (estática) en la interfaz externa del customer gateway on-premises",
+      "D. Habilitar la propagación de rutas en la tabla de rutas de la VPC para redirigir el tráfico a una instancia NAT"
+    ],
+    "correct": 2,
+    "hint": "Para establecer una VPN site-to-site, el customer gateway on-premises debe contar con una dirección IP pública y enrutada a Internet.",
+    "explanation": "Opción correcta:\n\nConfigurar una dirección IP pública y enrutada en Internet (estática) en la interfaz externa del customer gateway on-premises - Para establecer una VPN site-to-site, el customer gateway on-premises debe contar con una dirección IP pública y enrutada a Internet. AWS requiere esta IP estática para iniciar y mantener la conexión con el Virtual Private Gateway (VGW) en la VPC. AWS Site-to-Site VPN permite conectar redes on-premises con AWS a través de un túnel IPsec seguro. La dirección IP pública del customer gateway debe ser estática y enrutada en Internet para que AWS pueda establecer la conexión VPN.\n\nOpciones incorrectas:\n\nAsignar una dirección Elastic IP (EIP) a un Virtual Private Gateway en AWS - No es posible asignar una Elastic IP (EIP) a un Virtual Private Gateway. AWS gestiona la conectividad del VGW sin necesidad de una IP pública fija.\n\nHabilitar la propagación de rutas en la tabla de rutas de la VPC para redirigir el tráfico a una instancia NAT - La propagación de rutas en la tabla de rutas de la VPC ayuda a enrutar tráfico hacia la VPN, pero no es un requisito externo para establecer la conexión VPN.\n\nConfigurar un AWS Transit Gateway y adjuntarlo a la VPC para permitir la conectividad VPN - AWS Transit Gateway puede ser útil para administrar conexiones VPN en múltiples VPCs, pero no es necesario para establecer una VPN site-to-site estándar.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #31"
+  },
+  {
+    "question": "Una startup que ofrece un servicio intuitivo de análisis de datos financieros ha consultado sobre su arquitectura en AWS. Tienen una flota de instancias de trabajo en Amazon EC2 que procesan datos financieros y generan reportes que son utilizados por sus clientes. Debes almacenar los archivos de reporte generados en un almacenamiento duradero. La cantidad de archivos a almacenar puede crecer con el tiempo, ya que la empresa está expandiéndose rápidamente a nivel internacional. Por lo tanto, también necesitan distribuir los reportes más rápido a clientes ubicados en todo el mundo.\n\n¿Cuál de las siguientes opciones de almacenamiento es rentable y escalable para este escenario?",
+    "options": [
+      "A. Usar Amazon Redshift como almacenamiento de datos y CloudFront como la CDN",
+      "B. Usar Amazon S3 Glacier como almacenamiento de datos y ElastiCache como la CDN",
+      "C. Usar Amazon S3 como almacenamiento de datos y CloudFront como la CDN",
+      "D. Usar múltiples almacenes de instancias EC2 para almacenamiento de datos y ElastiCache como la CDN"
+    ],
+    "correct": 2,
+    "hint": "Amazon S3 ofrece una solución altamente duradera, escalable y segura para almacenar archivos de respaldo y datos críticos, lo que lo convierte en la mejor opción para la startup que busca almacenar reportes de texto y audio de manera confiable.",
+    "explanation": "Opción correcta:\n\nUsar Amazon S3 como almacenamiento de datos y CloudFront como la CDN - Amazon S3 ofrece una solución altamente duradera, escalable y segura para almacenar archivos de respaldo y datos críticos, lo que lo convierte en la mejor opción para la startup que busca almacenar reportes de texto y audio de manera confiable. Además, Amazon CloudFront proporciona una red de entrega de contenido (CDN) eficiente que distribuye rápidamente los reportes a los clientes a nivel global con baja latencia y alto rendimiento.\n\nOpciones incorrectas:\n\nUsar Amazon S3 Glacier como almacenamiento de datos y ElastiCache como la CDN - Amazon S3 Glacier está diseñado principalmente para almacenamiento de archivos a largo plazo y no para acceso frecuente. En este escenario, los reportes deben estar disponibles rápidamente, lo que hace que S3 Glacier no sea la mejor opción. Además, ElastiCache es un servicio de almacenamiento en caché en memoria y no un servicio de distribución de contenido (CDN) como CloudFront.\n\nUsar Amazon Redshift como almacenamiento de datos y CloudFront como la CDN - Amazon Redshift es un almacén de datos diseñado para cargas de trabajo analíticas y no para el almacenamiento de archivos de reportes. Utilizar Redshift para este caso sería ineficiente y costoso. CloudFront sigue siendo una opción adecuada para la entrega de contenido, pero la combinación con Redshift no es óptima.\n\nUsar múltiples almacenes de instancias EC2 para almacenamiento de datos y ElastiCache como la CDN - El almacenamiento en instancias EC2 no es duradero, lo que significa que los datos podrían perderse si la instancia falla. Además, ElastiCache es un sistema de almacenamiento en caché en memoria y no un servicio de distribución de contenido global, lo que lo hace inadecuado para este escenario.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #32"
+  },
+  {
+    "question": "Una compañía de seguros planea implementar una funcionalidad de filtrado de mensajes en su aplicación web. Para ello, necesitan crear colas de Amazon SQS separadas para cada tipo de solicitud de cotización. Todo el procesamiento del mensaje no debe exceder las 24 horas.\n\nComo arquitecto de soluciones de la empresa, ¿cuál de las siguientes opciones deberías elegir para cumplir con este requisito?",
+    "options": [
+      "A. Crear un flujo de datos en Amazon Kinesis Data Streams. Usar la Amazon Kinesis Client Library para entregar todos los registros a las colas de SQS designadas según el tipo de solicitud de cotización",
+      "B. Crear un único tema de Amazon SNS y configurar las colas de Amazon SQS para suscribirse al tema de SNS. Establecer políticas de filtrado en las suscripciones de SNS para publicar el mensaje en la cola de SQS designada según el tipo de solicitud de cotización",
+      "C. Crear múltiples temas de Amazon SNS y configurar las colas de Amazon SQS para suscribirse a los temas de SNS. Publicar el mensaje en la cola de SQS designada según el tipo de solicitud de cotización",
+      "D. Crear un único tema de Amazon SNS y configurar las colas de Amazon SQS para suscribirse al tema de SNS. Publicar los mismos mensajes en todas las colas de SQS. Filtrar los mensajes en cada cola en función del tipo de solicitud de cotización"
+    ],
+    "correct": 1,
+    "hint": "Amazon SNS es un servicio de mensajería de publicación/suscripción completamente administrado.",
+    "explanation": "Opción correcta:\n\nCrear un único tema de Amazon SNS y configurar las colas de Amazon SQS para suscribirse al tema de SNS. Establecer políticas de filtrado en las suscripciones de SNS para publicar el mensaje en la cola de SQS designada según el tipo de solicitud de cotización - Amazon SNS es un servicio de mensajería de publicación/suscripción completamente administrado. Permite distribuir mensajes a múltiples puntos de suscripción, como colas de Amazon SQS, funciones AWS Lambda y endpoints HTTP/S. Para cumplir con el escenario planteado, se debe usar un solo tema de SNS y configurar políticas de filtrado en las suscripciones de SNS para asegurarse de que cada mensaje se publique solo en la cola de SQS correspondiente según el tipo de solicitud de cotización. Esto evita la distribución innecesaria de mensajes y permite una entrega eficiente.\n\nOpciones incorrectas:\n\nCrear múltiples temas de Amazon SNS y configurar las colas de Amazon SQS para suscribirse a los temas de SNS. Publicar el mensaje en la cola de SQS designada según el tipo de solicitud de cotización - No es necesario crear múltiples temas de SNS para este escenario. Un solo tema de SNS con políticas de filtrado configuradas en las suscripciones de SQS es suficiente para distribuir los mensajes a las colas correctas.\n\nCrear un único tema de Amazon SNS y configurar las colas de Amazon SQS para suscribirse al tema de SNS. Publicar los mismos mensajes en todas las colas de SQS. Filtrar los mensajes en cada cola en función del tipo de solicitud de cotización - En este caso, todas las colas de SQS recibirían los mismos mensajes, lo que requeriría filtrado adicional en cada cola. Esto genera procesamiento innecesario y puede superar el límite de tiempo de 24 horas. La solución óptima es utilizar el filtrado en la suscripción de SNS en lugar de hacerlo en las colas de SQS.\n\nCrear un flujo de datos en Amazon Kinesis Data Streams. Usar la Amazon Kinesis Client Library para entregar todos los registros a las colas de SQS designadas según el tipo de solicitud de cotización - Amazon Kinesis Data Streams no es un servicio de filtrado de mensajes. Se usa para el procesamiento de datos en tiempo real y no es adecuado para distribuir mensajes a colas de SQS según el tipo de solicitud de cotización.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #33"
+  },
+  {
+    "question": "Una empresa ha desarrollado una aplicación de planificación de comidas que proporciona recomendaciones de menús semanales y rastrea el consumo de alimentos de los usuarios. La aplicación se ejecuta en una instancia EC2 que requiere acceso a varios servicios de AWS para su operación diaria.\n\n¿Cuál de las siguientes opciones es la mejor manera de permitir que la instancia EC2 acceda al bucket S3 y a otros servicios de AWS?",
+    "options": [
+      "A. Almacenar las credenciales de la API en un host bastión",
+      "B. Agregar las credenciales de la API en el Grupo de Seguridad y asignarlo a la instancia EC2",
+      "C. Crear un rol en IAM y asignarlo a la instancia EC2",
+      "D. Almacenar las credenciales de la API en la instancia EC2"
+    ],
+    "correct": 2,
+    "hint": "La mejor práctica para manejar credenciales de API es crear un nuevo rol en AWS Identity and Access Management (IAM) y asignarlo a la instancia EC2.",
+    "explanation": "Opción correcta:\n\nCrear un rol en IAM y asignarlo a la instancia EC2 - La mejor práctica para manejar credenciales de API es crear un nuevo rol en AWS Identity and Access Management (IAM) y asignarlo a la instancia EC2. Esto permite que la instancia asuma el rol y obtenga credenciales temporales para acceder a los servicios de AWS de manera segura, evitando la necesidad de almacenar credenciales estáticas en la instancia.\n\nOpciones incorrectas:\n\nAlmacenar las credenciales de la API en un host bastión - Almacenar credenciales de API en un host bastión no es seguro ni recomendable. Un host bastión está diseñado para gestionar accesos administrativos a la infraestructura, no para actuar como un gestor de credenciales.\n\nAgregar las credenciales de la API en el Grupo de Seguridad y asignarlo a la instancia EC2 - Un Grupo de Seguridad se usa para definir reglas de tráfico de red, pero no puede contener ni administrar credenciales de API. Esta opción no es válida para otorgar acceso seguro a los servicios de AWS desde la instancia EC2.\n\nAlmacenar las credenciales de la API en la instancia EC2 - Almacenar credenciales directamente en la instancia EC2 es una mala práctica de seguridad, ya que expone las credenciales a riesgos innecesarios. Las credenciales podrían ser comprometidas si alguien obtiene acceso a la instancia.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #34"
+  },
+  {
+    "question": "Una startup tiene una instancia EC2 que aloja una aplicación web. Se espera que el volumen de usuarios crezca en los próximos meses, por lo que es necesario agregar más elasticidad y escalabilidad a la arquitectura de AWS para manejar la demanda.\n\n¿Cuáles de las siguientes opciones pueden satisfacer este requisito en el escenario dado? (Selecciona DOS)",
+    "options": [
+      "A. Configurar dos instancias EC2 y usar Route 53 para enrutar el tráfico con una política de enrutamiento ponderado (Weighted Routing Policy)",
+      "B. Configurar una caché S3 frente a la instancia EC2",
+      "C. Configurar AWS WAF detrás de la instancia EC2",
+      "D. Configurar dos instancias EC2 utilizando Launch Templates e integradas con AWS Glue",
+      "E. Configurar dos instancias EC2 y colocarlas detrás de un Elastic Load Balancer (ELB)"
+    ],
+    "correct": [
+      0,
+      4
+    ],
+    "hint": "Un Elastic Load Balancer (ELB) distribuye automáticamente el tráfico entre múltiples instancias EC2, lo que mejora la disponibilidad, escalabilidad y tolerancia a fallos de la aplicación web.",
+    "explanation": "Opciones correctas:\n\nConfigurar dos instancias EC2 y colocarlas detrás de un Elastic Load Balancer (ELB) - Un Elastic Load Balancer (ELB) distribuye automáticamente el tráfico entre múltiples instancias EC2, lo que mejora la disponibilidad, escalabilidad y tolerancia a fallos de la aplicación web.\n\nConfigurar dos instancias EC2 y usar Route 53 para enrutar el tráfico con una política de enrutamiento ponderado (Weighted Routing Policy) - Amazon Route 53 con Weighted Routing Policy permite distribuir el tráfico entre dos o más instancias EC2 en diferentes regiones o zonas de disponibilidad, proporcionando una solución escalable y de alta disponibilidad.\n\nOpciones incorrectas:\n\nConfigurar una caché S3 frente a la instancia EC2 - Amazon S3 no es una solución de caching para instancias EC2. Aunque S3 se puede utilizar para servir contenido estático con CloudFront, no ayuda a escalar una instancia EC2 que ejecuta una aplicación web dinámica.\n\nConfigurar AWS WAF detrás de la instancia EC2 - AWS WAF es un firewall para proteger aplicaciones web contra amenazas comunes como inyecciones SQL o ataques XSS, pero no proporciona elasticidad ni escalabilidad a la arquitectura.\n\nConfigurar dos instancias EC2 utilizando Launch Templates e integradas con AWS Glue - AWS Glue es un servicio de procesamiento ETL (Extract, Transform, Load) para análisis de datos, no está relacionado con la escalabilidad de instancias EC2 ni con la administración del tráfico.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #35"
+  },
+  {
+    "question": "Una empresa de software tiene recursos alojados en AWS y en servidores on-premises.\n\nSe te ha solicitado crear una arquitectura desacoplada para aplicaciones que utilicen ambos tipos de recursos.\n\n¿Cuáles de las siguientes opciones son válidas? (Selecciona DOS)",
+    "options": [
+      "A. Usar SWF para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada",
+      "B. Usar SQS para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada",
+      "C. Usar VPC Peering para conectar servidores on-premises e instancias EC2 en tu aplicación desacoplada",
+      "D. Usar DynamoDB para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada",
+      "E. Usar RDS para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "hint": "Amazon Simple Queue Service (SQS) permite desacoplar componentes de aplicaciones distribuidas mediante colas de mensajes escalables y confiables.",
+    "explanation": "Opciones correctas:\n\nUsar SQS para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada - Amazon Simple Queue Service (SQS) permite desacoplar componentes de aplicaciones distribuidas mediante colas de mensajes escalables y confiables. Puede utilizarse para la comunicación entre servidores on-premises e instancias EC2.\n\nUsar SWF para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada - Amazon Simple Workflow Service (SWF) facilita la coordinación del trabajo distribuido en múltiples componentes de una aplicación. Se puede utilizar para integrar flujos de trabajo entre servidores on-premises y AWS.\n\nOpciones incorrectas:\n\nUsar VPC Peering para conectar servidores on-premises e instancias EC2 en tu aplicación desacoplada - VPC Peering no es adecuado para conectar servidores on-premises con AWS. Para conectar redes on-premises con AWS, se deben utilizar VPNs o AWS Direct Connect.\n\nUsar RDS para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada - Amazon RDS es un servicio de base de datos y no está diseñado para proporcionar una arquitectura desacoplada. Su propósito principal es almacenar datos estructurados, no desacoplar componentes.\n\nUsar DynamoDB para utilizar tanto servidores on-premises como instancias EC2 en tu aplicación desacoplada - Amazon DynamoDB es un servicio de base de datos NoSQL, pero no está diseñado para desacoplar aplicaciones distribuidas entre on-premises y AWS. No es adecuado para este caso de uso.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #36"
+  },
+  {
+    "question": "Todos los objetos subidos a un bucket de Amazon S3 deben estar cifrados para cumplir con las normativas de seguridad. El bucket utilizará cifrado del lado del servidor con claves de cifrado administradas por Amazon S3 (SSE-S3) para cifrar los datos utilizando el cifrado de bloques Advanced Encryption Standard (AES-256).\n\n¿Cuál de los siguientes encabezados de solicitud debe usarse?",
+    "options": [
+      "A. x-amz-server-side-encryption-customer-key",
+      "B. x-amz-server-side-encryption-customer-key-MD5",
+      "C. x-amz-server-side-encryption",
+      "D. x-amz-server-side-encryption-customer-algorithm"
+    ],
+    "correct": 2,
+    "hint": "El encabezado x-amz-server-side-encryption es el que se usa para indicar que Amazon S3 debe cifrar el objeto en el servidor utilizando claves administradas por Amazon S3 (SSE-S3).",
+    "explanation": "Opción correcta:\n\nx-amz-server-side-encryption - El encabezado x-amz-server-side-encryption es el que se usa para indicar que Amazon S3 debe cifrar el objeto en el servidor utilizando claves administradas por Amazon S3 (SSE-S3). Con SSE-S3, S3 cifra cada objeto con una clave única y, como medida adicional de seguridad, cifra la clave misma con una clave maestra que se rota regularmente.\n\nOpciones incorrectas:\n\nx-amz-server-side-encryption-customer-key-MD5 - El encabezado x-amz-server-side-encryption-customer-key-MD5 se usa en el cifrado del lado del servidor con claves proporcionadas por el cliente (SSE-C). Este encabezado se emplea para enviar el hash MD5 de la clave de cifrado del cliente y verificar su integridad, pero no es aplicable a SSE-S3, donde las claves son administradas por Amazon S3.\n\nx-amz-server-side-encryption-customer-algorithm - El encabezado x-amz-server-side-encryption-customer-algorithm también se usa con SSE-C y especifica el algoritmo de cifrado que se debe utilizar con la clave proporcionada por el cliente. No es necesario cuando se usa SSE-S3, ya que en este caso Amazon S3 administra el cifrado y utiliza AES-256 por defecto.\n\nx-amz-server-side-encryption-customer-key - El encabezado x-amz-server-side-encryption-customer-key se usa en SSE-C para proporcionar la clave de cifrado que se utilizará para proteger el objeto. Sin embargo, en SSE-S3, las claves son gestionadas automáticamente por Amazon S3, por lo que este encabezado no es necesario.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #37"
+  },
+  {
+    "question": "Una aplicación contable utiliza una base de datos RDS configurada con despliegue Multi-AZ para mejorar la disponibilidad.\n\n¿Qué sucede con RDS si la instancia de base de datos primaria falla?",
+    "options": [
+      "A. Se crea una nueva instancia de base de datos en la zona de disponibilidad en espera",
+      "B. El registro de nombre canónico (CNAME) se cambia de la instancia primaria a la instancia en espera",
+      "C. La dirección IP de la instancia de base de datos primaria se cambia a la instancia de base de datos en espera",
+      "D. La instancia de base de datos primaria se reiniciará"
+    ],
+    "correct": 1,
+    "hint": "En Amazon RDS con despliegue Multi-AZ, el failover ocurre automáticamente sin intervención administrativa.",
+    "explanation": "Opción correcta:\n\nEl registro de nombre canónico (CNAME) se cambia de la instancia primaria a la instancia en espera - En Amazon RDS con despliegue Multi-AZ, el failover ocurre automáticamente sin intervención administrativa. Cuando la instancia primaria falla, Amazon RDS cambia el registro CNAME para apuntar a la instancia en espera, que se promueve automáticamente como la nueva primaria. Esto permite que las aplicaciones reanuden la operación sin cambios manuales en la configuración.\n\nOpciones incorrectas:\n\nSe crea una nueva instancia de base de datos en la zona de disponibilidad en espera - No se crea una nueva instancia de base de datos, ya que la instancia en espera ya está preconfigurada en otra zona de disponibilidad y lista para asumir el rol de primaria.\n\nLa instancia de base de datos primaria se reiniciará - La instancia de base de datos no se reinicia, ya que en caso de fallo, la base de datos simplemente cambia a la instancia en espera sin necesidad de reiniciar la instancia defectuosa.\n\nLa dirección IP de la instancia de base de datos primaria se cambia a la instancia de base de datos en espera - La dirección IP de la base de datos no cambia, porque las direcciones IP en AWS son específicas por subred y las subredes no pueden abarcar múltiples zonas de disponibilidad. En cambio, el failover se maneja mediante un cambio en el CNAME.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #38"
+  },
+  {
+    "question": "Una aplicación heredada está siendo migrada a AWS. La aplicación tiene una gran cantidad de datos que rara vez se acceden. Cuando se accede a los archivos, se recuperan secuencialmente. La aplicación será migrada a una instancia de Amazon EC2.\n\n¿Cuál es el tipo de volumen EBS MENOS costoso para este caso de uso?",
+    "options": [
+      "A. HDD Optimizado para Rendimiento (st1)",
+      "B. SSD de IOPS Provisionadas (io1)",
+      "C. SSD de Propósito General (gp2)",
+      "D. HDD Frío (sc1)"
+    ],
+    "correct": 3,
+    "hint": "Los volúmenes EBS HDD Frío (sc1) son la opción más económica de todos los tipos de EBS y están diseñados específicamente para datos accedidos infrecuentemente y patrones de acceso secuencial.",
+    "explanation": "Opción correcta:\n\nHDD Frío (sc1) - Los volúmenes EBS HDD Frío (sc1) son la opción más económica de todos los tipos de EBS y están diseñados específicamente para datos accedidos infrecuentemente y patrones de acceso secuencial. Son ideales para casos de uso de archivo de bajo costo.\n\nOpciones incorrectas:\n\nSSD de IOPS Provisionadas (io1) - io1 es la opción más costosa y está diseñada para cargas de trabajo con altos requisitos de IOPS.\n\nHDD Optimizado para Rendimiento (st1) - st1 es HDD optimizado para rendimiento, pero más costoso que sc1 y usado para datos accedidos con más frecuencia.\n\nSSD de Propósito General (gp2) - gp2 es SSD de uso general, más costoso que sc1 y no necesario para este patrón de acceso.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #39"
+  },
+  {
+    "question": "Una empresa de desarrollo de software está desplegando una aplicación basada en microservicios en Amazon Elastic Kubernetes Service (Amazon EKS). El tráfico de la aplicación fluctúa significativamente a lo largo del día y la empresa quiere asegurar que el clúster de EKS escale hacia arriba y hacia abajo según estos patrones de tráfico.\n\n¿Qué combinación de pasos satisfaría estos requisitos con esfuerzo operacional mínimo (Selecciona DOS.)",
+    "options": [
+      "A. Utilizar el Kubernetes Metrics Server para habilitar autoescalado horizontal de pods basado en utilización de recursos",
+      "B. Implementar el Kubernetes Vertical Pod Autoscaler para ajustar la asignación de CPU y memoria para los pods",
+      "C. Emplear el Kubernetes Cluster Autoscaler para gestionar dinámicamente la cantidad de nodos en el clúster de EKS",
+      "D. Integrar Amazon SQS y conectarlo a Amazon EKS para gestión de cargas de trabajo",
+      "E. Aprovechar AWS X-Ray para rastrear y analizar la actividad de red de la aplicación"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "hint": "El Kubernetes Metrics Server recopila métricas de CPU y memoria de los pods y nodos, lo que habilita al Horizontal Pod Autoscaler a aumentar o reducir el número de pods en función de la carga real.",
+    "explanation": "Opciones correctas:\n\nUtilizar el Kubernetes Metrics Server para habilitar autoescalado horizontal de pods basado en utilización de recursos - El Kubernetes Metrics Server recopila métricas de CPU y memoria de los pods y nodos, lo que habilita al Horizontal Pod Autoscaler a aumentar o reducir el número de pods en función de la carga real. Es el método estándar en Kubernetes para autoescalado basado en utilización.\n\nEmplear el Kubernetes Cluster Autoscaler para gestionar dinámicamente la cantidad de nodos en el clúster de EKS - El Kubernetes Cluster Autoscaler ajusta automáticamente la cantidad de nodos en el clúster cuando los pods no pueden programarse por falta de recursos o cuando hay nodos subutilizados. Esto permite escalar la infraestructura de forma dinámica según demanda.\n\nOpciones incorrectas:\n\nAprovechar AWS X-Ray para rastrear y analizar la actividad de red de la aplicación - AWS X-Ray rastrea solicitudes y diagnostica problemas en la aplicación, pero no realiza autoescalado.\n\nImplementar el Kubernetes Vertical Pod Autoscaler para ajustar la asignación de CPU y memoria para los pods - El Vertical Pod Autoscaler ajusta CPU/memoria de pods individuales, pero no escala el número de pods ni los nodos del clúster.\n\nIntegrar Amazon SQS y conectarlo a Amazon EKS para gestión de cargas de trabajo - Amazon SQS puede ayudar a desacoplar microservicios, pero no interviene en el proceso de autoescalado del clúster ni de los pods.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #40"
+  },
+  {
+    "question": "Una empresa necesita almacenar registros financieros históricos que deben estar disponibles de inmediato cuando se soliciten, pero que rara vez son accedidos. Para reducir costos sin comprometer la disponibilidad, el arquitecto de soluciones decidió migrar estos registros de la clase de almacenamiento S3 Standard a S3 Standard - Infrequent Access (IA).\n\n¿Cuáles de las siguientes afirmaciones sobre S3 Standard - Infrequent Access (IA) son correctas? (Selecciona DOS)",
+    "options": [
+      "A. Es ideal para datos que requieren acceso inmediato, pero que no se consultan con frecuencia",
+      "B. Está diseñado específicamente para almacenamiento a largo plazo y archivado",
+      "C. Tiene mayor latencia y menor rendimiento en comparación con S3 Standard",
+      "D. Ofrece almacenamiento a menor costo que S3 Standard, pero aplica tarifas adicionales por recuperación de datos",
+      "E. Automáticamente transfiere datos a una clase de almacenamiento de menor costo cuando no se acceden con frecuencia"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "hint": "S3 Standard - IA es óptimo para datos que necesitan estar disponibles de inmediato, pero que rara vez se consultan, ofreciendo el mismo rendimiento que S3 Standard a un costo menor.",
+    "explanation": "Opciones correctas:\n\nEs ideal para datos que requieren acceso inmediato, pero que no se consultan con frecuencia - S3 Standard - IA es óptimo para datos que necesitan estar disponibles de inmediato, pero que rara vez se consultan, ofreciendo el mismo rendimiento que S3 Standard a un costo menor.\n\nOfrece almacenamiento a menor costo que S3 Standard, pero aplica tarifas adicionales por recuperación de datos - S3 Standard - IA tiene un menor costo de almacenamiento en comparación con S3 Standard, aunque aplica un cargo adicional por la recuperación de datos.\n\nOpciones incorrectas:\n\nTiene mayor latencia y menor rendimiento en comparación con S3 Standard - S3 Standard - IA mantiene la misma baja latencia y alto rendimiento que S3 Standard.\n\nAutomáticamente transfiere datos a una clase de almacenamiento de menor costo cuando no se acceden con frecuencia - No transfiere datos automáticamente entre clases de almacenamiento. Para esto, se debe utilizar S3 Intelligent-Tiering.\n\nEstá diseñado específicamente para almacenamiento a largo plazo y archivado - No está diseñado para archivado a largo plazo. Amazon S3 Glacier es una mejor opción para este caso debido a su costo mucho más bajo.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #41"
+  },
+  {
+    "question": "Una empresa ejecuta una aplicación web en contenedores Docker utilizando Amazon ECS, con almacenamiento en Amazon FSx for Lustre para cargas de trabajo de alto rendimiento. Para garantizar la continuidad del negocio, han implementado un entorno de recuperación ante desastres (DR) en otra región de AWS. El arquitecto de soluciones debe diseñar un mecanismo automático para redirigir el tráfico al entorno DR en caso de que la aplicación principal falle, asegurando una conmutación rápida y sin intervención manual.\n\n¿Cuál es la solución más efectiva para cumplir con este requisito?",
+    "options": [
+      "A. Configurar una alarma en Amazon CloudWatch para monitorear la disponibilidad del servicio y activar una función Lambda. La función actualizará el registro DNS en Route 53 para redirigir el tráfico al entorno DR",
+      "B. Configurar en Route 53 una política de enrutamiento ponderado (Weighted Routing) con health checks en ambos entornos. Ajustar los pesos para favorecer el entorno primario y permitir la conmutación al DR en caso de fallo",
+      "C. Configurar una regla de Amazon EventBridge para detectar fallos en el servicio principal y activar una función Lambda. La función ejecutará la API ChangeResourceRecordSets en Route 53 para actualizar el registro DNS al entorno DR",
+      "D. Configurar en Route 53 una política de enrutamiento de failover con health checks en el endpoint principal. Habilitar la opción Evaluate Target Health para que Route 53 redirija automáticamente el tráfico al entorno DR cuando el primario deje de estar disponible"
+    ],
+    "correct": 3,
+    "hint": "La política de enrutamiento de failover en Route 53 permite establecer una configuración activa-pasiva.",
+    "explanation": "Opción correcta:\n\nConfigurar en Route 53 una política de enrutamiento de failover con health checks en el endpoint principal. Habilitar la opción Evaluate Target Health para que Route 53 redirija automáticamente el tráfico al entorno DR cuando el primario deje de estar disponible - La política de enrutamiento de failover en Route 53 permite establecer una configuración activa-pasiva. Al agregar un health check al endpoint primario y habilitar Evaluate Target Health, Route 53 redirigirá automáticamente el tráfico al entorno DR si el servicio principal deja de estar disponible.\n\nOpciones incorrectas:\n\nConfigurar una regla de Amazon EventBridge para detectar fallos en el servicio principal y activar una función Lambda. La función ejecutará la API ChangeResourceRecordSets en Route 53 para actualizar el registro DNS al entorno DR - EventBridge no es la mejor opción para gestionar el failover de DNS, ya que no puede detectar directamente fallos en un endpoint. Route 53 Failover Routing es una solución más adecuada.\n\nConfigurar una alarma en Amazon CloudWatch para monitorear la disponibilidad del servicio y activar una función Lambda. La función actualizará el registro DNS en Route 53 para redirigir el tráfico al entorno DR - Aunque CloudWatch puede detectar métricas de disponibilidad, no es una solución óptima para cambiar registros DNS automáticamente. Route 53 tiene mecanismos nativos para esto.\n\nConfigurar en Route 53 una política de enrutamiento ponderado (Weighted Routing) con health checks en ambos entornos. Ajustar los pesos para favorecer el entorno primario y permitir la conmutación al DR en caso de fallo - El enrutamiento ponderado (Weighted Routing) distribuye tráfico con base en pesos predefinidos, pero no está diseñado para conmutación automática ante fallos de un entorno.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #42"
+  },
+  {
+    "question": "Una organización utiliza actualmente una solución de respaldo en cinta para almacenar los datos de sus aplicaciones on-premises. Planean utilizar un servicio de almacenamiento en la nube para preservar los datos de respaldo durante hasta 10 años, con acceso ocasional de una o dos veces al año.\n\n¿Cuál de las siguientes es la opción más rentable para implementar esta solución?",
+    "options": [
+      "A. Usar AWS Storage Gateway para respaldar los datos directamente en Amazon S3 Glacier",
+      "B. Usar AWS Storage Gateway para respaldar los datos y hacer la transición a Amazon S3 Glacier Deep Archive",
+      "C. Solicitar un dispositivo AWS Snowball Edge para importar el respaldo directamente a Amazon S3 Glacier",
+      "D. Usar Amazon S3 para almacenar los datos de respaldo y agregar una regla de ciclo de vida para hacer la transición de la versión actual a Amazon S3 Glacier"
+    ],
+    "correct": 1,
+    "hint": "AWS Storage Gateway (Tape Gateway) es la mejor opción para reemplazar soluciones de respaldo en cinta físicas con cintas virtuales en AWS sin necesidad de cambiar los flujos de trabajo existentes.",
+    "explanation": "Opción correcta:\n\nUsar AWS Storage Gateway para respaldar los datos y hacer la transición a Amazon S3 Glacier Deep Archive - AWS Storage Gateway (Tape Gateway) es la mejor opción para reemplazar soluciones de respaldo en cinta físicas con cintas virtuales en AWS sin necesidad de cambiar los flujos de trabajo existentes. Tape Gateway permite la transición automática de los respaldos a Amazon S3 Glacier o Amazon S3 Glacier Deep Archive, lo que reduce significativamente los costos de almacenamiento a largo plazo.\n\nOpciones incorrectas:\n\nUsar Amazon S3 para almacenar los datos de respaldo y agregar una regla de ciclo de vida para hacer la transición de la versión actual a Amazon S3 Glacier - Aunque almacenar los datos en Amazon S3 y configurar una regla de ciclo de vida para moverlos a Glacier es una opción viable, integrar un sistema de respaldo basado en cintas directamente con S3 es difícil sin usar Storage Gateway.\n\nSolicitar un dispositivo AWS Snowball Edge para importar el respaldo directamente a Amazon S3 Glacier - AWS Snowball Edge no permite la integración directa con S3 Glacier. Además, para optimizar costos, los datos deben almacenarse en S3 Glacier Deep Archive, lo cual Snowball Edge no puede hacer directamente.\n\nUsar AWS Storage Gateway para respaldar los datos directamente en Amazon S3 Glacier - Respaldar los datos directamente en Amazon S3 Glacier es más costoso que utilizar Amazon S3 Glacier Deep Archive. La mejor opción es permitir que AWS Storage Gateway gestione la transición automática de los datos a la clase de almacenamiento más económica.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #43"
+  },
+  {
+    "question": "Una aplicación web de comercio electrónico necesita una base de datos clave-valor altamente escalable. ¿Qué servicio de base de datos de AWS debe ser usado?",
+    "options": [
+      "A. Amazon ElastiCache",
+      "B. Amazon RDS",
+      "C. Amazon DynamoDB",
+      "D. Amazon RedShift"
+    ],
+    "correct": 2,
+    "hint": "Amazon DynamoDB es una base de datos NoSQL completamente gestionada que ofrece un modelo clave-valor altamente escalable, con rendimiento rápido y predecible.",
+    "explanation": "Opción correcta:\n\nAmazon DynamoDB - Amazon DynamoDB es una base de datos NoSQL completamente gestionada que ofrece un modelo clave-valor altamente escalable, con rendimiento rápido y predecible. Es la opción óptima para aplicaciones que requieren escalabilidad masiva y baja latencia.\n\nOpciones incorrectas:\n\nAmazon ElastiCache - ElastiCache es un servicio de caché en memoria, no una base de datos clave-valor persistente.\n\nAmazon RedShift - RedShift es un data warehouse para cargas analíticas (OLAP), no para operaciones transaccionales clave-valor.\n\nAmazon RDS - RDS es un motor relacional (SQL), no un sistema NoSQL clave-valor.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #44"
+  },
+  {
+    "question": "Un equipo de desarrollo está diseñando una arquitectura escalable para una plataforma de mensajería en la nube.\n\nLa aplicación debe permitir comunicación bidireccional en tiempo real entre los clientes y servidores, utilizando el protocolo WebSocket.\n\nAdemás, la solución debe admitir enrutamiento basado en rutas y enrutamiento basado en hosts.\n\n¿Qué configuración satisface mejor este requisito?",
+    "options": [
+      "A. Configurar un Network Load Balancer con listeners TCP y UDP para manejar el tráfico en tiempo real",
+      "B. Configurar un Network Load Balancer y asociarlo a AWS Global Accelerator para mejorar la disponibilidad y el rendimiento de la aplicación",
+      "C. Configurar un Application Load Balancer frente al grupo de Auto Scaling. Habilitar WebSockets en el listener",
+      "D. Configurar un Gateway Load Balancer frente al grupo de Auto Scaling. Definir una política de balanceo de carga basada en sesiones TCP persistentes"
+    ],
+    "correct": 2,
+    "hint": "El Application Load Balancer (ALB) opera en la capa 7 del modelo OSI y admite WebSockets, lo que permite mantener conexiones persistentes y bidireccionales en tiempo real.",
+    "explanation": "Opción correcta:\n\nConfigurar un Application Load Balancer frente al grupo de Auto Scaling. Habilitar WebSockets en el listener - El Application Load Balancer (ALB) opera en la capa 7 del modelo OSI y admite WebSockets, lo que permite mantener conexiones persistentes y bidireccionales en tiempo real. También proporciona enrutamiento basado en rutas y enrutamiento basado en hosts, lo que lo convierte en la mejor opción para esta arquitectura.\n\nWebSockets requiere un balanceador de carga en la capa 7 para gestionar correctamente las conexiones persistentes y bidireccionales.\nApplication Load Balancer es la mejor opción porque permite manejar WebSockets y ofrece enrutamiento avanzado para distribuir el tráfico adecuadamente.\nPara garantizar alta disponibilidad, el ALB debe estar configurado frente a un grupo de Auto Scaling distribuido en múltiples zonas de disponibilidad.\nOpciones incorrectas:\n\nConfigurar un Network Load Balancer y asociarlo a AWS Global Accelerator para mejorar la disponibilidad y el rendimiento de la aplicación - AWS Global Accelerator mejora el rendimiento y la disponibilidad del tráfico global, pero no proporciona soporte directo para WebSockets ni permite el enrutamiento basado en rutas o hosts.\n\nConfigurar un Gateway Load Balancer frente al grupo de Auto Scaling. Definir una política de balanceo de carga basada en sesiones TCP persistentes - Gateway Load Balancer está diseñado para enrutar tráfico hacia dispositivos de seguridad virtualizados y no es adecuado para gestionar conexiones WebSocket ni enrutamiento en la capa de aplicación.\n\nConfigurar un Network Load Balancer con listeners TCP y UDP para manejar el tráfico en tiempo real - Network Load Balancer (NLB) opera en la capa 4 y no admite WebSockets. Además, no proporciona capacidades de enrutamiento avanzado como las que requiere la aplicación.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #45"
+  },
+  {
+    "question": "Una organización almacena y gestiona registros financieros de varias empresas en su centro de datos on-premises, el cual está casi sin espacio disponible. La administración ha decidido migrar todos los registros existentes a un servicio de almacenamiento en la nube. Todos los registros financieros futuros también se almacenarán en la nube. Para mayor seguridad, los registros deben estar protegidos contra eliminaciones o sobrescrituras.\n\n¿Cuál de las siguientes opciones debes implementar para cumplir con este requisito?",
+    "options": [
+      "A. Usar AWS Storage Gateway para establecer un almacenamiento híbrido en la nube. Almacenar todos los datos en Amazon EBS y habilitar object lock",
+      "B. Usar AWS Storage Gateway para establecer un almacenamiento híbrido en la nube. Almacenar todos los datos en Amazon S3 y habilitar object lock",
+      "C. Usar AWS DataSync para mover los datos. Almacenar todos los datos en Amazon EFS y habilitar object lock",
+      "D. Usar AWS DataSync para mover los datos. Almacenar todos los datos en Amazon S3 y habilitar object lock"
+    ],
+    "correct": 3,
+    "hint": "AWS DataSync permite migrar grandes volúmenes de datos desde un entorno on-premises a AWS sin necesidad de desarrollar soluciones personalizadas.",
+    "explanation": "Opción correcta:\n\nUsar AWS DataSync para mover los datos. Almacenar todos los datos en Amazon S3 y habilitar object lock - AWS DataSync permite migrar grandes volúmenes de datos desde un entorno on-premises a AWS sin necesidad de desarrollar soluciones personalizadas. Amazon S3 es la mejor opción de almacenamiento en la nube, ya que admite S3 Object Lock, una funcionalidad que previene que los datos sean eliminados o sobrescritos, garantizando la seguridad y conformidad de los registros financieros.\n\nOpciones incorrectas:\n\nUsar AWS Storage Gateway para establecer un almacenamiento híbrido en la nube. Almacenar todos los datos en Amazon S3 y habilitar object lock - AWS Storage Gateway es útil cuando se necesita mantener una integración con almacenamiento on-premises. Sin embargo, en este caso, se requiere una migración completa a la nube, por lo que AWS DataSync es la mejor opción.\n\nUsar AWS DataSync para mover los datos. Almacenar todos los datos en Amazon EFS y habilitar object lock - Amazon EFS no admite Object Lock. Object Lock es una característica específica de Amazon S3.\n\nUsar AWS Storage Gateway para establecer un almacenamiento híbrido en la nube. Almacenar todos los datos en Amazon EBS y habilitar object lock - Amazon EBS tampoco admite Object Lock. Además, Amazon EBS es un almacenamiento de bloque, que no es ideal para almacenar grandes volúmenes de registros financieros a largo plazo.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #46"
+  },
+  {
+    "question": "Un arquitecto de soluciones está construyendo una infraestructura en la nube donde las instancias EC2 requieren acceso a varios servicios de AWS como S3 y Redshift. El arquitecto también debe proporcionar acceso a los administradores del sistema para que puedan implementar y probar sus cambios.\n\n¿Qué configuración se debe utilizar para garantizar que el acceso a los recursos sea seguro y no se vea comprometido? (Selecciona DOS)",
+    "options": [
+      "A. Asignar un usuario de IAM para cada instancia Amazon EC2",
+      "B. Habilitar la autenticación multifactor (MFA)",
+      "C. Asignar un rol de IAM a la instancia Amazon EC2",
+      "D. Almacenar las claves de acceso de AWS en ACM",
+      "E. Almacenar las claves de acceso de AWS en la instancia EC2"
+    ],
+    "correct": [
+      1,
+      2
+    ],
+    "hint": "Asignar un rol de IAM a la instancia EC2 es la mejor práctica recomendada por AWS para permitir que las instancias accedan de manera segura a otros servicios de AWS.",
+    "explanation": "Opciones correctas:\n\nAsignar un rol de IAM a la instancia Amazon EC2 - Asignar un rol de IAM a la instancia EC2 es la mejor práctica recomendada por AWS para permitir que las instancias accedan de manera segura a otros servicios de AWS. En lugar de almacenar claves de acceso en la instancia, el uso de roles de IAM permite la autenticación segura sin necesidad de gestionar credenciales manualmente.\n\nHabilitar la autenticación multifactor (MFA) - Habilitar la autenticación multifactor (MFA) agrega una capa adicional de seguridad para los administradores del sistema que requieren acceso a la infraestructura. MFA requiere un segundo factor de autenticación además de la contraseña, lo que reduce el riesgo de accesos no autorizados.\n\nOpciones incorrectas:\n\nAlmacenar las claves de acceso de AWS en la instancia EC2 - Almacenar claves de acceso en una instancia EC2 es una mala práctica, ya que puede comprometer la seguridad si la instancia es comprometida o si las credenciales se exponen accidentalmente.\n\nAsignar un usuario de IAM para cada instancia Amazon EC2 - No es necesario crear un usuario de IAM para cada instancia EC2. Los roles de IAM ya proporcionan flexibilidad y una mejor gestión de permisos sin necesidad de usuarios individuales.\n\nAlmacenar las claves de acceso de AWS en ACM - ACM (AWS Certificate Manager) se usa para gestionar certificados SSL/TLS, no para almacenar claves de acceso de AWS.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #47"
+  },
+  {
+    "question": "Una empresa ejecuta un servicio de medios de transmisión y el contenido se almacena en Amazon S3. El servidor de catálogo de medios extrae contenido actualizado de S3 y puede emitir más de 1 millón de operaciones de lectura por segundo por períodos cortos. La latencia debe mantenerse por debajo de 5ms para estas actualizaciones.\n\n¿Qué solución proporcionará el mejor rendimiento para las actualizaciones del catálogo de medios?",
+    "options": [
+      "A. Implementar un volumen de Instance store en el servidor de catálogo de medios",
+      "B. Implementar Amazon CloudFront y cachear el contenido en Edge Locations",
+      "C. Actualizar el código de la aplicación para usar un clúster de Amazon DynamoDB Accelerator",
+      "D. Actualizar el código de la aplicación para usar un clúster de Amazon ElastiCache para Redis"
+    ],
+    "correct": 3,
+    "hint": "Amazon ElastiCache para Redis proporciona almacenamiento en memoria con latencia sub-milisegundo y soporte para altísimas tasas de solicitudes por segundo.",
+    "explanation": "Opción correcta:\n\nActualizar el código de la aplicación para usar un clúster de Amazon ElastiCache para Redis - Amazon ElastiCache para Redis proporciona almacenamiento en memoria con latencia sub-milisegundo y soporte para altísimas tasas de solicitudes por segundo. Es ideal para reducir la dependencia directa de S3 en escenarios donde se necesitan lecturas extremadamente rápidas y frecuentes, como un catálogo de medios que se actualiza constantemente.\n\nOpciones incorrectas:\n\nImplementar un volumen de Instance store en el servidor de catálogo de medios - El instance store mejora I/O local, pero no mejora el rendimiento al leer datos desde S3.\n\nActualizar el código de la aplicación para usar un clúster de Amazon DynamoDB Accelerator - DAX acelera DynamoDB, no S3; no aplica para este caso.\n\nImplementar Amazon CloudFront y cachear el contenido en Edge Locations - CloudFront acelera distribución hacia usuarios finales, no la comunicación interna entre S3 y un servidor de catálogo.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #48"
+  },
+  {
+    "question": "Una aplicación se ejecuta en instancias de Amazon EC2 en una subred privada. Las instancias de EC2 procesan datos que se almacenan en un bucket de Amazon S3. Los datos son altamente confidenciales y se requiere una conexión privada y segura entre las instancias de EC2 y el bucket de S3.\n\n¿Qué solución cumple estos requisitos?",
+    "options": [
+      "A. Configurar un certificado SSL/TLS personalizado en el bucket de S3",
+      "B. Configurar políticas de bucket de S3 para permitir acceso desde un endpoint de VPC",
+      "C. Configurar una política IAM para otorgar acceso de lectura-escritura al bucket de S3",
+      "D. Configurar encriptación para el bucket de S3 usando una clave de AWS KMS"
+    ],
+    "correct": 1,
+    "hint": "Para garantizar acceso privado y seguro desde instancias en subredes privadas hacia Amazon S3, se debe utilizar un Endpoint de VPC de tipo Gateway para S3.",
+    "explanation": "Opción correcta:\n\nConfigurar políticas de bucket de S3 para permitir acceso desde un endpoint de VPC - Para garantizar acceso privado y seguro desde instancias en subredes privadas hacia Amazon S3, se debe utilizar un Endpoint de VPC de tipo Gateway para S3. Mediante una política de bucket se puede restringir el accesocúnicamente al endpoint, asegurando que ninguna conexión pública pueda acceder al bucket.\n\nComunicación privada sin pasar por Internet\nRestricción estricta mediante políticas de bucket vinculadas al VPC Endpoint\nCumple requisitos de seguridad para datos altamente confidenciales\nOpciones incorrectas:\n\nConfigurar un certificado SSL/TLS personalizado en el bucket de S3 - No es posible cargar un certificado SSL/TLS personalizado en Amazon S3.\n\nConfigurar encriptación para el bucket de S3 usando una clave de AWS KMS - La encriptación KMS protege los datos en reposo, pero no controla cómo se accede ni garantiza conexiones privadas.\n\nConfigurar una política IAM para otorgar acceso de lectura-escritura al bucket de S3 - Las políticas IAM definen permisos, pero no fuerzan rutas de red privadas. Se necesita un VPC Endpoint para lograrlo.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #49"
+  },
+  {
+    "question": "Una empresa necesita evaluar y auditar todas las configuraciones en su cuenta de AWS. Debe hacer cumplir el cumplimiento estricto rastreando todos los cambios de configuración realizados en cualquiera de sus buckets de Amazon S3. Los buckets de S3 con acceso público también deben identificarse automáticamente para evitar filtraciones de datos.\n\n¿Cuál de las siguientes opciones cumplirá con este requisito?",
+    "options": [
+      "A. Usar AWS IAM para generar un informe de credenciales",
+      "B. Usar AWS Trusted Advisor para analizar su entorno de AWS",
+      "C. Usar AWS Config para configurar una regla en su cuenta de AWS",
+      "D. Usar AWS CloudTrail y revisar el historial de eventos de su cuenta de AWS"
+    ],
+    "correct": 2,
+    "hint": "AWS Config permite evaluar, auditar y registrar continuamente la configuración de los recursos en su cuenta de AWS.",
+    "explanation": "Opción correcta:\n\nUsar AWS Config para configurar una regla en su cuenta de AWS - AWS Config permite evaluar, auditar y registrar continuamente la configuración de los recursos en su cuenta de AWS. Config puede rastrear cambios en la configuración de los recursos, registrar el historial de estos cambios y automatizar la evaluación del cumplimiento según reglas definidas por el usuario. Esto ayuda a garantizar que los buckets de Amazon S3 no sean accesibles públicamente si esa es la política de cumplimiento establecida.\n\nOpciones incorrectas:\n\nUsar AWS CloudTrail y revisar el historial de eventos de su cuenta de AWS - AWS CloudTrail solo rastrea eventos y mantiene un historial de cambios en los recursos de AWS, pero no proporciona una forma automatizada de definir reglas para el cumplimiento ni de evaluar configuraciones.\n\nUsar AWS Trusted Advisor para analizar su entorno de AWS - AWS Trusted Advisor proporciona recomendaciones de mejores prácticas en AWS, pero no permite definir reglas de cumplimiento ni auditar automáticamente la configuración de los recursos.\n\nUsar AWS IAM para generar un informe de credenciales - Un informe de credenciales generado con AWS IAM solo lista los usuarios y sus permisos en la cuenta de AWS, lo que no ayuda a evaluar la configuración de los recursos.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #50"
+  },
+  {
+    "question": "Una empresa tiene múltiples VPCs con IPv6 habilitado para su conjunto de aplicaciones web. El arquitecto de soluciones intentó desplegar una nueva instancia EC2, pero encontró un error que indicaba que no había direcciones IPv4 disponibles en la subred. La VPC tiene una combinación de bloques CIDR IPv4 e IPv6, pero los bloques CIDR de IPv4 están cerca de agotarse. El arquitecto necesita una solución que resuelva este problema y permita escalabilidad futura.\n\n¿Cómo debería el arquitecto de soluciones resolver este problema?",
+    "options": [
+      "A. Asegurar que la VPC tenga bloques CIDR de IPv6. Eliminar cualquier bloque CIDR de IPv4 asociado con la VPC",
+      "B. Configurar una nueva subred IPv4 con un rango CIDR más grande. Asociar la nueva subred con la VPC y luego lanzar la instancia",
+      "C. Configurar una nueva subred solo con IPv6 con un rango CIDR grande. Asociar la nueva subred con la VPC y luego lanzar la instancia",
+      "D. Deshabilitar el soporte IPv4 en la VPC y usar únicamente las direcciones IPv6 disponibles"
+    ],
+    "correct": 1,
+    "hint": "La mejor solución es crear una nueva subred con un rango CIDR IPv4 más grande y asociarla con la VPC.",
+    "explanation": "Opción correcta:\n\nConfigurar una nueva subred IPv4 con un rango CIDR más grande. Asociar la nueva subred con la VPC y luego lanzar la instancia - La mejor solución es crear una nueva subred con un rango CIDR IPv4 más grande y asociarla con la VPC. Esto permitirá el despliegue de nuevas instancias EC2 sin problemas de agotamiento de direcciones IPv4 y asegurará la escalabilidad futura de la infraestructura.\n\nOpciones incorrectas:\n\nAsegurar que la VPC tenga bloques CIDR de IPv6. Eliminar cualquier bloque CIDR de IPv4 asociado con la VPC - No se puede eliminar el soporte de IPv4 en una VPC, ya que IPv4 es el sistema de direccionamiento predeterminado en AWS. La VPC solo puede operar en modo de doble pila (dual-stack), lo que permite la comunicación con IPv4, IPv6 o ambos, pero no exclusivamente con IPv6.\n\nConfigurar una nueva subred solo con IPv6 con un rango CIDR grande. Asociar la nueva subred con la VPC y luego lanzar la instancia - Aunque se puede crear una subred exclusivamente con IPv6, esta función solo es compatible con instancias EC2 de tipo Nitro. Además, el escenario no menciona que se esté utilizando un tipo de instancia Nitro, por lo que esta opción no es aplicable en general.\n\nDeshabilitar el soporte IPv4 en la VPC y usar únicamente las direcciones IPv6 disponibles - No es posible deshabilitar el soporte de IPv4 en una VPC, ya que IPv4 es el esquema de direccionamiento predeterminado en AWS. Aunque las direcciones IPv6 pueden estar habilitadas, las instancias EC2 por defecto usan IPv4 para su direccionamiento IP principal.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #51"
+  },
+  {
+    "question": "Una empresa de comercio electrónico tiene su plataforma alojada en AWS en múltiples regiones, con un grupo de Auto Scaling de instancias EC2 detrás de un Application Load Balancer en cada región.\n\nLos usuarios acceden a la plataforma desde distintas partes del mundo, pero debido a regulaciones de cumplimiento:\n\nLos usuarios de Canadá deben conectarse a los servidores en la región ca-central-1.\nLos usuarios de Brasil deben conectarse a los servidores en la región sa-east-1.\n¿Cuál es la mejor solución para cumplir con este requisito?",
+    "options": [
+      "A. Configurar Route 53 con una política de enrutamiento basado en latencia (Latency-Based Routing)",
+      "B. Configurar Route 53 con una política de enrutamiento geolocalizado (Geolocation Routing)",
+      "C. Configurar una distribución de CloudFront con restricciones geográficas (geo-restrictions)",
+      "D. Usar Application Load Balancers en cada región para dirigir el tráfico de los usuarios según su ubicación"
+    ],
+    "correct": 1,
+    "hint": "Route 53 con enrutamiento geolocalizado permite dirigir el tráfico a la región correcta en función de la ubicación geográfica del usuario.",
+    "explanation": "Opción correcta:\n\nConfigurar Route 53 con una política de enrutamiento geolocalizado (Geolocation Routing) - Route 53 con enrutamiento geolocalizado permite dirigir el tráfico a la región correcta en función de la ubicación geográfica del usuario. Esto se basa en la dirección IP de la consulta DNS, asegurando que los usuarios de Canadá se dirijan a ca-central-1 y los usuarios de Brasil a sa-east-1.\n\nEnrutamiento geolocalizado (Geolocation Routing) en Route 53 es útil cuando se necesita cumplir con requisitos regulatorios o restricciones de datos específicas para diferentes regiones.\nSe pueden definir reglas adicionales para manejar usuarios en ubicaciones no específicas, asignándolos a una región predeterminada.\nEsta configuración permite un control preciso sobre la distribución del tráfico global.\nOpciones incorrectas:\n\nUsar Application Load Balancers en cada región para dirigir el tráfico de los usuarios según su ubicación - Un Application Load Balancer solo equilibra la carga dentro de una misma región y no tiene la capacidad de enrutar tráfico entre múltiples regiones de AWS.\n\nConfigurar una distribución de CloudFront con restricciones geográficas (geo-restrictions) - La restricción geográfica en CloudFront está diseñada para bloquear el acceso de usuarios en ciertas ubicaciones, pero no para dirigir tráfico a regiones específicas.\n\nConfigurar Route 53 con una política de enrutamiento basado en latencia (Latency-Based Routing) - El enrutamiento basado en latencia en Route 53 dirige a los usuarios a la región con menor latencia en ese momento, lo que no garantiza que los usuarios de Canadá y Brasil sean dirigidos exclusivamente a las regiones requeridas.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #52"
+  },
+  {
+    "question": "Una empresa opera un sistema de procesamiento de datos en tiempo real en un grupo de Auto Scaling de instancias Amazon EC2. Los ingenieros han notado que algunas instancias experimentan fallos esporádicos debido al uso excesivo de memoria, lo que provoca que el sistema de intercambio (swap) se llene completamente. El arquitecto de soluciones debe encontrar una forma efectiva de monitorear el uso del swap y alertar cuando el consumo supere un umbral crítico.\n\n¿Cuál de las siguientes opciones es la más adecuada para cumplir con este requisito?",
+    "options": [
+      "A. Instalar el agente de CloudWatch en cada instancia y habilitar la métrica SwapUtilization para su monitoreo",
+      "B. Crear una alarma en CloudWatch basada en la métrica MemoryUtilization y asociarla a un evento de fallo de la instancia",
+      "C. Configurar AWS CloudTrail para registrar eventos de bajo rendimiento y enviarlos a CloudWatch Logs",
+      "D. Habilitar el monitoreo detallado en CloudWatch y configurar una alarma para la métrica SwapUsage"
+    ],
+    "correct": 0,
+    "hint": "De forma predeterminada, CloudWatch no recopila métricas del sistema operativo como el uso de swap.",
+    "explanation": "Opción correcta:\n\nInstalar el agente de CloudWatch en cada instancia y habilitar la métrica SwapUtilization para su monitoreo - De forma predeterminada, CloudWatch no recopila métricas del sistema operativo como el uso de swap. Para monitorear el uso del swap en las instancias EC2, se debe instalar el agente de CloudWatch y habilitar la métrica SwapUtilization. Esto permite recopilar y visualizar en CloudWatch los datos de consumo de swap, facilitando la configuración de alarmas para detectar condiciones críticas.\n\nOpciones incorrectas:\n\nHabilitar el monitoreo detallado en CloudWatch y configurar una alarma para la métrica SwapUsage - CloudWatch no recopila SwapUsage de manera predeterminada. El monitoreo detallado solo incluye métricas como CPU, red y almacenamiento, pero no métricas del sistema operativo como swap.\n\nConfigurar AWS CloudTrail para registrar eventos de bajo rendimiento y enviarlos a CloudWatch Logs - AWS CloudTrail solo rastrea eventos administrativos y cambios en la infraestructura, pero no proporciona métricas de rendimiento del sistema operativo.\n\nCrear una alarma en CloudWatch basada en la métrica MemoryUtilization y asociarla a un evento de fallo de la instancia - MemoryUtilization mide el uso de memoria de la instancia, pero no proporciona información sobre el consumo de swap. Para monitorear el swap, es obligatorio instalar y configurar el agente de CloudWatch.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #53"
+  },
+  {
+    "question": "Una organización multinacional tiene una aplicación distribuida que se ejecuta en instancias de Amazon EC2, que están detrás de un Application Load Balancer en un grupo de Auto Scaling. La aplicación utiliza una base de datos MySQL alojada en Amazon Aurora. El clúster de base de datos se extiende a través de múltiples Zonas de Disponibilidad en una sola región.\n\nLa organización planea lanzar sus servicios en una nueva área geográfica y quiere asegurar máxima disponibilidad con interrupción mínima del servicio.\n\n¿Qué estrategia debe adoptar la organización?",
+    "options": [
+      "A. Replicar el nivel de aplicación en la nueva región. Implementar una Réplica de Lectura de Aurora MySQL en la nueva región usando verificaciones de salud de Route 53 y una política de enrutamiento de conmutación por error. En caso de falla primaria, promover la Réplica de Lectura a primaria",
+      "B. Establecer el nivel de aplicación en la nueva región. Usar Amazon Aurora Global Database para desplegar la base de datos en las regiones primaria y nueva. Aplicar verificaciones de salud de Amazon Route 53 con una política de enrutamiento de conmutación por error a la nueva región. Promover la secundaria a primaria según sea necesario",
+      "C. Expandir el grupo de Auto Scaling existente a la nueva Región. Utilizar Amazon Aurora Global Database para extender la base de datos a través de las regiones primaria y nueva. Implementar verificaciones de salud de Amazon Route 53 con una política de enrutamiento de conmutación por error dirigida hacia la nueva región",
+      "D. Crear un nivel de aplicación similar en la nueva región. Establecer una nueva base de datos Aurora MySQL en esta región. Usar AWS Database Migration Service (AWS DMS) para replicación continua desde la base de datos primaria a la nueva región. Implementar verificaciones de salud de Amazon Route 53 con una política de enrutamiento de conmutación por error a la nueva región"
+    ],
+    "correct": 1,
+    "hint": "La estrategia óptima para lograr alta disponibilidad global y mínima interrupción es implementar el nivel de aplicación en la nueva región y utilizar Amazon Aurora Global Database, que ofrece replicación entre regiones con latencia inferior a 1 segundo y permite conmutación por error rápida y controlada.",
+    "explanation": "Opción correcta:\n\nEstablecer el nivel de aplicación en la nueva región. Usar Amazon Aurora Global Database para desplegar la base de datos en las regiones primaria y nueva. Aplicar verificaciones de salud de Amazon Route 53 con una política de enrutamiento de conmutación por error a la nueva región. Promover la secundaria a primaria según sea necesario - La estrategia óptima para lograr alta disponibilidad global y mínima interrupción es implementar el nivel de aplicación en la nueva región y utilizar Amazon Aurora Global Database, que ofrece replicación entre regiones con latencia inferior a 1 segundo y permite conmutación por error rápida y controlada. Combinado con Amazon Route 53 Failover Routing, el tráfico se redirige automáticamente a la región secundaria en caso de una falla.\n\nOpciones incorrectas:\n\nReplicar el nivel de aplicación en la nueva región. Implementar una Réplica de Lectura de Aurora MySQL en la nueva región usando verificaciones de salud de Route 53 y una política de enrutamiento de conmutación por error. En caso de falla primaria, promover la Réplica de Lectura a primaria - Una réplica de lectura entre regiones no garantiza tiempos de recuperación bajos. La promoción no es inmediata y puede causar interrupciones.\n\nExpandir el grupo de Auto Scaling existente a la nueva Región. Utilizar Amazon Aurora Global Database para extender la base de datos a través de las regiones primaria y nueva. Implementar verificaciones de salud de Amazon Route 53 con una política de enrutamiento de conmutación por error dirigida hacia la nueva región - No es posible expandir un Auto Scaling Group entre regiones. Cada ASG es regional.\n\nCrear un nivel de aplicación similar en la nueva región. Establecer una nueva base de datos Aurora MySQL en esta región. Usar AWS Database Migration Service (AWS DMS) para replicación continua desde la base de datos primaria a la nueva región. Implementar verificaciones de salud de Amazon Route 53 con una política de enrutamiento de conmutación por error a la nueva región - AWS DMS sirve para migraciones o cargas analíticas, pero no proporciona la alta disponibilidad ni baja latencia entre regiones que ofrece Aurora Global Database.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #54"
+  },
+  {
+    "question": "Un arquitecto de soluciones de una compañía multinacional de videojuegos desarrolla juegos para PS4, Xbox One y Nintendo Switch, así como una serie de juegos móviles para Android e iOS. Debido a la variedad de productos y servicios que manejan, el arquitecto propuso utilizar API Gateway.\n\n¿Cuáles son las características clave de API Gateway que el arquitecto puede mencionar al cliente? (Selecciona DOS)",
+    "options": [
+      "A. Proporciona direcciones IP estáticas de anycast que sirven como un punto de entrada fijo para tus aplicaciones alojadas en una o más regiones de AWS",
+      "B. Proporciona automáticamente un lenguaje de consulta para tus APIs similar a GraphQL",
+      "C. Permite ejecutar aplicaciones que requieren altos niveles de comunicación entre nodos a escala en AWS a través de su sistema operativo (OS) personalizado que evita la sobrecarga del hardware",
+      "D. Solo pagas por las llamadas a la API que recibes y la cantidad de datos transferidos",
+      "E. Permite construir APIs RESTful y APIs WebSocket optimizadas para cargas de trabajo sin servidor"
+    ],
+    "correct": [
+      3,
+      4
+    ],
+    "hint": "API Gateway tiene un modelo de precios basado en el consumo, lo que significa que solo pagas por las llamadas a la API que procesas y la cantidad de datos transferidos, sin costos mínimos ni tarifas iniciales.",
+    "explanation": "Opciones correctas:\n\nSolo pagas por las llamadas a la API que recibes y la cantidad de datos transferidos - API Gateway tiene un modelo de precios basado en el consumo, lo que significa que solo pagas por las llamadas a la API que procesas y la cantidad de datos transferidos, sin costos mínimos ni tarifas iniciales.\n\nPermite construir APIs RESTful y APIs WebSocket optimizadas para cargas de trabajo sin servidor - API Gateway facilita la construcción de APIs RESTful y WebSocket, lo que lo hace ideal para cargas de trabajo sin servidor (serverless). Puede integrarse con AWS Lambda para ejecutar código sin necesidad de administrar servidores.\n\nOpciones incorrectas:\n\nPermite ejecutar aplicaciones que requieren altos niveles de comunicación entre nodos a escala en AWS a través de su sistema operativo (OS) personalizado que evita la sobrecarga del hardware - La capacidad de ejecutar aplicaciones con altos niveles de comunicación entre nodos y evitar la sobrecarga del hardware pertenece a Elastic Fabric Adapter, no a API Gateway.\n\nProporciona direcciones IP estáticas de anycast que sirven como un punto de entrada fijo para tus aplicaciones alojadas en una o más regiones de AWS - API Gateway no proporciona direcciones IP estáticas de anycast. Esta funcionalidad es una característica de AWS Global Accelerator.\n\nProporciona automáticamente un lenguaje de consulta para tus APIs similar a GraphQL - API Gateway no proporciona automáticamente un lenguaje de consulta para APIs similar a GraphQL. Sin embargo, puedes usar API Gateway para exponer GraphQL si lo implementas con AWS AppSync.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #55"
+  },
+  {
+    "question": "Una nueva aplicación será lanzada en una instancia de Amazon EC2 con un volumen de Elastic Block Store (EBS). Un arquitecto de soluciones necesita determinar la opción de almacenamiento más rentable. La aplicación tendrá uso infrecuente, con picos de tráfico por un par de horas en la mañana y tarde. El I/O de disco es variable con picos de hasta 3,000 IOPS.\n\n¿Qué solución debe recomendar el arquitecto de soluciones?",
+    "options": [
+      "A. Amazon EBS SSD de Propósito General (gp2)",
+      "B. Amazon EBS SSD de IOPS Provisionadas (io1)",
+      "C. Amazon EBS HDD Optimizado para Rendimiento (st1)",
+      "D. Amazon EBS HDD Frío (sc1)"
+    ],
+    "correct": 0,
+    "hint": "Los volúmenes SSD de Propósito General (gp2) ofrecen una combinación óptima entre costo y rendimiento, con capacidad de hacer burst hasta 3,000 IOPS, lo cual satisface perfectamente los picos de demanda de la aplicación sin incurrir en costos innecesarios.",
+    "explanation": "Opción correcta:\n\nAmazon EBS SSD de Propósito General (gp2) - Los volúmenes SSD de Propósito General (gp2) ofrecen una combinación óptima entre costo y rendimiento, con capacidad de hacer burst hasta 3,000 IOPS, lo cual satisface perfectamente los picos de demanda de la aplicación sin incurrir en costos innecesarios.\n\nOpciones incorrectas:\n\nAmazon EBS HDD Optimizado para Rendimiento (st1) - st1 no tiene garantías de IOPS y no es adecuado para picos de rendimiento consistentes.\n\nAmazon EBS SSD de IOPS Provisionadas (io1) - io1 podría manejar los picos, pero sería una opción mucho más costosa y no necesaria para esta carga.\n\nAmazon EBS HDD Frío (sc1) - sc1 es para cargas frías y no ofrece rendimiento suficiente ni burst para esta aplicación.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #56"
+  },
+  {
+    "question": "Una empresa global ha implementado numerosos servidores AWS Outposts en varias ubicaciones remotas en todo el mundo. Estos servidores deben descargar con frecuencia actualizaciones de software que consisten en múltiples archivos desde un bucket de S3 en la región us-west-2. La empresa está experimentando retrasos significativos en la distribución de estas actualizaciones a todos los servidores.\n\n¿Qué solución reduciría más efectivamente la latencia de implementación mientras minimiza la sobrecarga operativa?",
+    "options": [
+      "A. Configurar AWS Global Accelerator para enrutar el tráfico desde los servidores Outposts a la ubicación de borde más cercana de AWS y luego usar conexiones VIF privadas para acceder al bucket de S3 en us-west-2",
+      "B. Usar Amazon S3 Transfer Acceleration en el bucket de S3 existente y hacer que los servidores Outposts utilicen el endpoint de Transfer Acceleration para las descargas",
+      "C. Crear una distribución de Amazon CloudFront con el bucket de S3 en us-west-2 como origen. Usar URLs firmadas para las descargas de software",
+      "D. Configurar una distribución de Amazon CloudFront con el bucket de S3 en us-west-2 como origen principal y crear un origen secundario en otra región, implementando una política de caché CachingDisabled. Usar URLs firmadas para las descargas"
+    ],
+    "correct": 2,
+    "hint": "Amazon CloudFront es la mejor opción para reducir la latencia de entrega de archivos en los servidores Outposts.",
+    "explanation": "Opción correcta:\n\nCrear una distribución de Amazon CloudFront con el bucket de S3 en us-west-2 como origen. Usar URLs firmadas para las descargas de software - Amazon CloudFront es la mejor opción para reducir la latencia de entrega de archivos en los servidores Outposts. Al crear una distribución de CloudFront con el bucket de S3 en us-west-2 como origen, se aprovechan las ubicaciones de borde globales de CloudFront para almacenar en caché y distribuir los archivos con baja latencia. Además, el uso de URLs firmadas agrega una capa de seguridad adicional, permitiendo que solo usuarios autorizados accedan a las actualizaciones de software.\n\nOpciones incorrectas:\n\nConfigurar una distribución de Amazon CloudFront con el bucket de S3 en us-west-2 como origen principal y crear un origen secundario en otra región, implementando una política de caché CachingDisabled. Usar URLs firmadas para las descargas - Agregar un origen secundario en otra región no agrega valor significativo en este caso, ya que la fuente principal de los archivos sigue siendo el bucket de S3 en us-west-2. Además, la política CachingDisabled anularía los beneficios del almacenamiento en caché de CloudFront, lo que aumentaría la latencia.\n\nConfigurar AWS Global Accelerator para enrutar el tráfico desde los servidores Outposts a la ubicación de borde más cercana de AWS y luego usar conexiones VIF privadas para acceder al bucket de S3 en us-west-2 - AWS Global Accelerator está diseñado para mejorar la disponibilidad y el rendimiento de aplicaciones en múltiples regiones, pero no está optimizado para distribuir archivos desde S3. Además, las conexiones VIF (Virtual Interface) suelen usarse con AWS Direct Connect y no con S3.\n\nUsar Amazon S3 Transfer Acceleration en el bucket de S3 existente y hacer que los servidores Outposts utilicen el endpoint de Transfer Acceleration para las descargas - Amazon S3 Transfer Acceleration es útil para transferencias de datos de larga distancia, pero no proporciona almacenamiento en caché, lo que podría generar mayores costos y latencias innecesarias en comparación con CloudFront.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #57"
+  },
+  {
+    "question": "Una empresa tiene un requisito de alta prioridad para monitorear ciertas métricas de bases de datos y enviar notificaciones por correo electrónico al equipo de operaciones si ocurre algún problema.\n\n¿Qué combinación de servicios de AWS puede cumplir con este requisito? (Selecciona DOS)",
+    "options": [
+      "A. Amazon CloudWatch",
+      "B. Amazon Simple Queue Service (SQS)",
+      "C. Amazon Simple Notification Service (SNS)",
+      "D. Instancia de Amazon EC2 con un servidor Berkeley Internet Name Domain (BIND)",
+      "E. Amazon Simple Email Service (SES)"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "hint": "Amazon CloudWatch permite recopilar, monitorear y analizar métricas operativas y de rendimiento en AWS, incluidas métricas de bases de datos.",
+    "explanation": "Opciones correctas:\n\nAmazon CloudWatch - Amazon CloudWatch permite recopilar, monitorear y analizar métricas operativas y de rendimiento en AWS, incluidas métricas de bases de datos. También permite configurar alarmas para notificar automáticamente si un valor de métrica supera un umbral predefinido.\n\nAmazon Simple Notification Service (SNS) - Amazon Simple Notification Service (SNS) es un servicio de mensajería altamente disponible y escalable que permite enviar notificaciones en tiempo real. Se puede integrar con CloudWatch para alertar al equipo de operaciones en caso de eventos críticos.\n\nOpciones incorrectas:\n\nInstancia de Amazon EC2 con un servidor Berkeley Internet Name Domain (BIND) - Un servidor BIND en EC2 se utiliza como un sistema de nombres de dominio (DNS) y no está relacionado con el monitoreo de bases de datos ni con el envío de notificaciones.\n\nAmazon Simple Queue Service (SQS) - Amazon Simple Queue Service (SQS) es un servicio de mensajería para la gestión de colas de mensajes, pero no se usa para monitorear aplicaciones ni para enviar notificaciones automáticas.\n\nAmazon Simple Email Service (SES) - Amazon Simple Email Service (SES) está diseñado principalmente para el envío de correos electrónicos masivos, correos transaccionales y marketing, pero no es la mejor opción para enviar notificaciones operativas en un entorno de monitoreo en tiempo real. SNS es una mejor opción en este caso.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #58"
+  },
+  {
+    "question": "Un banco comercial tiene una aplicación de trading de divisas. Crearon un grupo de Auto Scaling de instancias EC2 que permite al banco gestionar el tráfico actual y lograr eficiencia en costos. Quieren que el grupo de Auto Scaling se comporte de tal manera que siga un conjunto predefinido de parámetros antes de reducir el número de instancias EC2. Esto protege el sistema de desaceleraciones no deseadas o indisponibilidad.\n\n¿Cuáles de las siguientes afirmaciones son verdaderas con respecto al período de cooldown? (Selecciona DOS)",
+    "options": [
+      "A. Su valor predeterminado es de 600 segundos",
+      "B. Garantiza que el grupo de Auto Scaling lance o termine instancias EC2 adicionales sin ningún tiempo de inactividad",
+      "C. Su valor predeterminado es de 300 segundos",
+      "D. Garantiza que el grupo de Auto Scaling no lance ni termine instancias EC2 adicionales antes de que la actividad de escalado anterior surta efecto",
+      "E. Garantiza que antes de que el grupo de Auto Scaling escale hacia afuera, las instancias EC2 tengan tiempo suficiente para enfriarse"
+    ],
+    "correct": [
+      2,
+      3
+    ],
+    "hint": "El valor predeterminado del período de cooldown en Auto Scaling es de 300 segundos.",
+    "explanation": "Opciones correctas:\n\nSu valor predeterminado es de 300 segundos - El valor predeterminado del período de cooldown en Auto Scaling es de 300 segundos. Este tiempo puede configurarse para adaptarse a los requisitos de la aplicación.\n\nGarantiza que el grupo de Auto Scaling no lance ni termine instancias EC2 adicionales antes de que la actividad de escalado anterior surta efecto - El período de cooldown en Auto Scaling garantiza que el grupo no lance ni termine instancias adicionales antes de que la actividad de escalado previa surta efecto. Esto previene un comportamiento de escalado ineficiente y ayuda a evitar la sobreasignación o terminación prematura de instancias.\n\nOpciones incorrectas:\n\nGarantiza que antes de que el grupo de Auto Scaling escale hacia afuera, las instancias EC2 tengan tiempo suficiente para enfriarse - El período de cooldown no está diseñado para permitir que las instancias 'se enfríen' antes de escalar hacia afuera. Su propósito principal es evitar que múltiples eventos de escalado ocurran demasiado rápido y desestabilicen el sistema.\n\nGarantiza que el grupo de Auto Scaling lance o termine instancias EC2 adicionales sin ningún tiempo de inactividad - El grupo de Auto Scaling no garantiza que las instancias sean lanzadas o terminadas sin tiempo de inactividad. De hecho, el período de cooldown evita que las instancias sean lanzadas o terminadas de manera inmediata después de una actividad de escalado.\n\nSu valor predeterminado es de 600 segundos - El valor predeterminado del período de cooldown no es 600 segundos; el valor correcto es 300 segundos.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #59"
+  },
+  {
+    "question": "Una API GraphQL está alojada en un clúster de Amazon EKS con el tipo de lanzamiento Fargate y desplegada utilizando AWS SAM. La API está conectada a una tabla de Amazon DynamoDB con un Amazon DynamoDB Accelerator (DAX) como su almacén de datos. Ambos recursos están alojados en la región us-east-1.\n\nEl autenticador de AWS IAM para Kubernetes está integrado en el clúster de EKS para el control de acceso basado en roles (RBAC) y la autenticación del clúster. Un arquitecto de soluciones debe mejorar la seguridad de la red evitando que las llamadas a la base de datos atraviesen la Internet pública. También se requiere un respaldo automatizado entre cuentas para la tabla de DynamoDB con fines de retención a largo plazo.\n\n¿Cuál de las siguientes opciones debe implementar el arquitecto de soluciones para cumplir con este requisito?",
+    "options": [
+      "A. Crear un endpoint de gateway de DynamoDB. Asociar el endpoint con la tabla de rutas correspondiente. Usar AWS Backup para copiar automáticamente los respaldos bajo demanda de DynamoDB a otra cuenta de AWS para recuperación ante desastres",
+      "B. Crear un endpoint de interfaz de DynamoDB. Configurar una regla sin estado con AWS Network Firewall para controlar todo el tráfico saliente y permitir únicamente el endpoint dynamodb.us-east-1.amazonaws.com. Integrar la tabla de DynamoDB con Amazon Timestream para permitir la recuperación a un punto en el tiempo desde una cuenta de AWS diferente",
+      "C. Crear un endpoint de gateway de DynamoDB. Configurar una regla de Network Access Control List (NACL) que permita el tráfico saliente al endpoint dynamodb.us-east-1.amazonaws.com. Usar los respaldos bajo demanda de DynamoDB para la recuperación y respaldo entre cuentas",
+      "D. Crear un endpoint de interfaz de DynamoDB. Asociar el endpoint con la tabla de rutas correspondiente. Habilitar Point-in-Time Recovery (PITR) para restaurar la tabla de DynamoDB a un punto específico en el tiempo en la misma cuenta o en una cuenta de AWS diferente"
+    ],
+    "correct": 0,
+    "hint": "Un endpoint de gateway de DynamoDB permite que los recursos dentro de la VPC accedan a DynamoDB utilizando direcciones IP privadas sin exponer el tráfico a Internet.",
+    "explanation": "Opción correcta:\n\nCrear un endpoint de gateway de DynamoDB. Asociar el endpoint con la tabla de rutas correspondiente. Usar AWS Backup para copiar automáticamente los respaldos bajo demanda de DynamoDB a otra cuenta de AWS para recuperación ante desastres - Un endpoint de gateway de DynamoDB permite que los recursos dentro de la VPC accedan a DynamoDB utilizando direcciones IP privadas sin exponer el tráfico a Internet. Esto mejora la seguridad de la red y evita que las llamadas a la base de datos atraviesen la Internet pública. Además, AWS Backup permite copiar automáticamente respaldos bajo demanda de DynamoDB a otra cuenta de AWS, lo que proporciona una solución efectiva para la recuperación ante desastres y la retención de datos a largo plazo.\n\nOpciones incorrectas:\n\nCrear un endpoint de interfaz de DynamoDB. Configurar una regla sin estado con AWS Network Firewall para controlar todo el tráfico saliente y permitir únicamente el endpoint dynamodb.us-east-1.amazonaws.com. Integrar la tabla de DynamoDB con Amazon Timestream para permitir la recuperación a un punto en el tiempo desde una cuenta de AWS diferente - dynamodb.us-east-1.amazonaws.com es un endpoint público para DynamoDB, lo que significa que agregar una regla de AWS Network Firewall no es necesario. Además, Amazon Timestream es una base de datos de series temporales diseñada para aplicaciones de IoT y análisis de datos, no para recuperación a un punto en el tiempo (PITR) en DynamoDB.\n\nCrear un endpoint de gateway de DynamoDB. Configurar una regla de Network Access Control List (NACL) que permita el tráfico saliente al endpoint dynamodb.us-east-1.amazonaws.com. Usar los respaldos bajo demanda de DynamoDB para la recuperación y respaldo entre cuentas - Un Network Access Control List (NACL) no es suficiente para prevenir que el tráfico de DynamoDB pase por la Internet pública. Además, los respaldos bajo demanda de DynamoDB no pueden copiarse a una cuenta o región diferente sin usar AWS Backup.\n\nCrear un endpoint de interfaz de DynamoDB. Asociar el endpoint con la tabla de rutas correspondiente. Habilitar Point-in-Time Recovery (PITR) para restaurar la tabla de DynamoDB a un punto específico en el tiempo en la misma cuenta o en una cuenta de AWS diferente - Point-in-Time Recovery (PITR) solo permite restaurar una tabla de DynamoDB dentro de la misma cuenta y región. No admite copias de seguridad entre cuentas. Para lograr esto, se debe usar AWS Backup.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #60"
+  },
+  {
+    "question": "Una empresa de medios necesita migrar 400 TB de datos archivados desde sus servidores locales a Amazon S3 para mejorar la durabilidad y disponibilidad de la información. Actualmente, cuentan con una conexión a Internet de 100 Mbps, lo que podría representar un desafío en términos de tiempo y costos para completar la transferencia.\n\n¿Cuál es la opción más rápida y rentable para realizar esta migración?",
+    "options": [
+      "A. Cargar los datos directamente a S3 utilizando la conexión de 100 Mbps",
+      "B. Utilizar AWS Snowmobile para mover los datos a Amazon S3",
+      "C. Solicitar múltiples dispositivos AWS Snowball para transferir los datos a Amazon S3",
+      "D. Configurar una conexión AWS Direct Connect antes de iniciar la transferencia"
+    ],
+    "correct": 2,
+    "hint": "AWS Snowball es la mejor alternativa para mover grandes volúmenes de datos (terabytes a petabytes) de manera rápida y rentable.",
+    "explanation": "Opción correcta:\n\nSolicitar múltiples dispositivos AWS Snowball para transferir los datos a Amazon S3 - AWS Snowball es la mejor alternativa para mover grandes volúmenes de datos (terabytes a petabytes) de manera rápida y rentable. Dado que una conexión de 100 Mbps tardaría más de 300 días en transferir 400 TB, Snowball permite completar la migración en cuestión de días, reduciendo significativamente el tiempo y los costos asociados.\n\nOpciones incorrectas:\n\nUtilizar AWS Snowmobile para mover los datos a Amazon S3 - AWS Snowmobile está diseñado para mover volúmenes masivos de datos (hasta 100 PB) en camiones físicos, lo que lo hace innecesario y costoso para una transferencia de solo 400 TB.\n\nConfigurar una conexión AWS Direct Connect antes de iniciar la transferencia - AWS Direct Connect es útil para transferencias continuas de datos, pero establecer una conexión puede tomar semanas o meses, además de incurrir en costos adicionales. Para una migración única, Snowball es más eficiente.\n\nCargar los datos directamente a S3 utilizando la conexión de 100 Mbps - Transferir 400 TB a través de una conexión de 100 Mbps tomaría más de 300 días, lo que no es viable. Snowball es la opción óptima para acelerar el proceso sin depender de la conexión de Internet de la empresa.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas con precio optimizado",
+    "source": "Examen 2 #61"
+  },
+  {
+    "question": "Una empresa ha desarrollado APIs públicas que se ejecutan en un grupo de Auto Scaling de instancias Amazon EC2 detrás de un Elastic Load Balancer. Estas APIs serán consumidas por clientes externos desde redes on-premises que solo pueden acceder a direcciones IP estáticas aprobadas en sus firewalls. El arquitecto de soluciones ha sido asignado para garantizar que los clientes puedan acceder a las APIs sin interrupciones.\n\n¿Qué solución debe implementar?",
+    "options": [
+      "A. Crear un registro CNAME en Route 53 que apunte al nombre DNS del balanceador de carga",
+      "B. Implementar un Network Load Balancer (NLB) con Elastic IPs y configurarlo como el balanceador de carga de la API",
+      "C. Implementar AWS PrivateLink y crear un endpoint de servicio para exponer las APIs a los clientes",
+      "D. Utilizar AWS Global Accelerator para proporcionar direcciones IP estáticas a los clientes y enrutar el tráfico al balanceador de carga"
+    ],
+    "correct": 1,
+    "hint": "Un Network Load Balancer (NLB) permite asociar Elastic IPs, proporcionando direcciones IP estáticas que los clientes pueden agregar a sus listas de permitidos en sus firewalls.",
+    "explanation": "Opción correcta:\n\nImplementar un Network Load Balancer (NLB) con Elastic IPs y configurarlo como el balanceador de carga de la API - Un Network Load Balancer (NLB) permite asociar Elastic IPs, proporcionando direcciones IP estáticas que los clientes pueden agregar a sus listas de permitidos en sus firewalls. Esta es la mejor solución para garantizar que los clientes puedan acceder sin problemas a las APIs. Un Network Load Balancer es ideal para escenarios en los que se requiere estabilidad en las direcciones IP de los servicios. A diferencia de los Application Load Balancers (ALB), los NLB permiten asociar direcciones IP elásticas (EIPs), facilitando la configuración de listas de permitidos en firewalls de clientes.\n\nOpciones incorrectas:\n\nCrear un registro CNAME en Route 53 que apunte al nombre DNS del balanceador de carga - Un registro CNAME en Route 53 solo resuelve un nombre de dominio a una dirección IP, pero los clientes necesitan direcciones IP estáticas, no un nombre DNS.\n\nImplementar AWS PrivateLink y crear un endpoint de servicio para exponer las APIs a los clientes - AWS PrivateLink es útil para exponer servicios de manera privada dentro de AWS, pero no es una solución viable para clientes externos en redes on-premises que requieren direcciones IP estáticas.\n\nUtilizar AWS Global Accelerator para proporcionar direcciones IP estáticas a los clientes y enrutar el tráfico al balanceador de carga - AWS Global Accelerator proporciona direcciones IP estáticas, pero está diseñado principalmente para optimizar el enrutamiento de tráfico global, no para asignar direcciones IP estáticas a balanceadores de carga dentro de una región.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas de alto rendimiento",
+    "source": "Examen 2 #62"
+  },
+  {
+    "question": "Una empresa de streaming de música está desarrollando una aplicación web que necesita un almacenamiento de clave-valor para guardar la información de los artistas y sus álbumes.\n\nCada registro debe incluir el ID del artista, nombre del álbum, año de lanzamiento, géneros musicales y un listado de canciones.\n\nEl frontend de la aplicación se ejecutará en un clúster de Amazon ECS con el tipo de lanzamiento AWS Fargate.\n\n¿Cuál de las siguientes opciones es la mejor configuración para la capa de base de datos?",
+    "options": [
+      "A. Utilizar Amazon DocumentDB con MongoDB para almacenar los datos",
+      "B. Configurar Amazon Aurora Serverless con replicación multi-región",
+      "C. Lanzar una tabla en Amazon DynamoDB",
+      "D. Implementar Amazon RDS con PostgreSQL y habilitar particionamiento en las tablas"
+    ],
+    "correct": 2,
+    "hint": "Amazon DynamoDB es una base de datos NoSQL administrada que admite almacenamiento de clave-valor y documentos.",
+    "explanation": "Opción correcta:\n\nLanzar una tabla en Amazon DynamoDB - Amazon DynamoDB es una base de datos NoSQL administrada que admite almacenamiento de clave-valor y documentos. Es altamente escalable y ofrece baja latencia de milisegundos, lo que la hace ideal para almacenar y consultar modelos de datos con claves compuestas, como los registros de artistas y álbumes descritos en este caso. DynamoDB permite consultas rápidas con claves compuestas (partition key + sort key). Proporciona escalabilidad automática y soporte para almacenamiento distribuido sin preocuparse por la administración de infraestructura. Es ideal para cargas de trabajo de alta demanda con accesos rápidos y patrones de datos no estructurados.\n\nOpciones incorrectas:\n\nImplementar Amazon RDS con PostgreSQL y habilitar particionamiento en las tablas - Amazon RDS con PostgreSQL es una base de datos relacional, que no es ideal para un modelo de datos de clave-valor. El esquema flexible y la escalabilidad de DynamoDB lo hacen una mejor opción.\n\nUtilizar Amazon DocumentDB con MongoDB para almacenar los datos - Amazon DocumentDB está diseñado para almacenar documentos en formato JSON y ejecutar consultas compatibles con MongoDB, pero no es la mejor opción para consultas eficientes con claves compuestas ni para almacenamiento de clave-valor a gran escala.\n\nConfigurar Amazon Aurora Serverless con replicación multi-región - Aurora Serverless es una base de datos relacional optimizada para cargas de trabajo transaccionales. No es adecuada para una aplicación que requiere una estructura flexible de almacenamiento de clave-valor.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #63"
+  },
+  {
+    "question": "Una empresa posee una plataforma de videos donde los usuarios suben contenido a Amazon S3. Recientemente, ha habido un incremento en la cantidad de videos con contenido inapropiado. Actualmente, la empresa depende de la moderación manual, pero quiere optimizar el proceso mediante Inteligencia Artificial para identificar y marcar videos para su revisión. Además, por razones de seguridad, cualquier comunicación con los recursos dentro de la VPC de AWS no debe pasar por Internet pública.\n\n¿Cómo se puede lograr esta tarea con el menor esfuerzo posible?",
+    "options": [
+      "A. Usar Amazon Macie para detectar videos con contenido inadecuado en Amazon S3. Implementar AWS Direct Connect para asegurar que los datos de la aplicación no pasen por Internet pública",
+      "B. Entrenar un modelo de clasificación de videos en Amazon SageMaker. Configurar AWS Shield para garantizar que todas las comunicaciones sean seguras dentro de la VPC",
+      "C. Usar Amazon Rekognition Video para detectar contenido inapropiado en los videos almacenados en Amazon S3. Configurar un endpoint de VPC para Amazon Rekognition con las políticas necesarias para evitar que el tráfico pase por Internet pública",
+      "D. Usar Amazon Lookout for Vision para analizar cada video cargado en S3. Implementar AWS Network Firewall para evitar que las solicitudes salientes pasen por Internet pública"
+    ],
+    "correct": 2,
+    "hint": "Amazon Rekognition Video proporciona una API lista para detectar contenido explícito en videos almacenados en S3.",
+    "explanation": "Opción correcta:\n\nUsar Amazon Rekognition Video para detectar contenido inapropiado en los videos almacenados en Amazon S3. Configurar un endpoint de VPC para Amazon Rekognition con las políticas necesarias para evitar que el tráfico pase por Internet pública - Amazon Rekognition Video proporciona una API lista para detectar contenido explícito en videos almacenados en S3. Es una solución preentrenada que permite moderar contenido sin necesidad de desarrollar modelos personalizados de Machine Learning. Para evitar que las solicitudes pasen por Internet pública, se debe configurar un endpoint de interfaz VPC para Amazon Rekognition. Esto permite que los recursos dentro de la VPC se comuniquen de manera privada con Rekognition.\n\nOpciones incorrectas:\n\nUsar Amazon Lookout for Vision para analizar cada video cargado en S3. Implementar AWS Network Firewall para evitar que las solicitudes salientes pasen por Internet pública - Amazon Lookout for Vision se usa para detectar anomalías en imágenes industriales y no está diseñado para analizar videos en busca de contenido inapropiado. Además, AWS Network Firewall protege redes contra amenazas, pero no evita que el tráfico pase por Internet pública de forma automática.\n\nEntrenar un modelo de clasificación de videos en Amazon SageMaker. Configurar AWS Shield para garantizar que todas las comunicaciones sean seguras dentro de la VPC - Amazon SageMaker requiere entrenar un modelo personalizado para la clasificación de videos, lo cual es un proceso costoso y complejo. En cambio, Amazon Rekognition ya ofrece detección de contenido explícito lista para usar. AWS Shield protege contra ataques DDoS, pero no restringe el tráfico dentro de la VPC.\n\nUsar Amazon Macie para detectar videos con contenido inadecuado en Amazon S3. Implementar AWS Direct Connect para asegurar que los datos de la aplicación no pasen por Internet pública - Amazon Macie es una herramienta de detección de datos sensibles en S3, como información personal o confidencial, pero no está diseñada para analizar videos. Además, AWS Direct Connect proporciona conectividad privada a AWS, pero no es necesario para evitar que el tráfico dentro de la VPC pase por Internet pública.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas seguras",
+    "source": "Examen 2 #64"
+  },
+  {
+    "question": "Una empresa ejecuta una aplicación de dashboard en una instancia Spot de Amazon EC2 dentro de una subred privada. El dashboard es accesible a través de un nombre de dominio que apunta a la dirección IPv4 privada de la interfaz de red principal de la instancia. Un arquitecto de soluciones debe aumentar la disponibilidad de la red permitiendo que el flujo de tráfico se reanude en otra instancia si la instancia principal se termina.\n\n¿Qué solución cumple con estos requisitos?",
+    "options": [
+      "A. Usar AWS Network Firewall para desacoplar la interfaz de red elástica principal de la instancia y moverla a una nueva instancia en caso de falla",
+      "B. Crear una interfaz de red elástica secundaria y apuntar su dirección IPv4 privada al nombre de dominio de la aplicación. Adjuntar la nueva interfaz de red a la instancia primaria. Si la instancia falla, mover la interfaz de red secundaria a otra instancia",
+      "C. Configurar AWS Transfer para FTPS en modo Implicit FTPS para deshabilitar automáticamente las verificaciones de source/destination en la interfaz de red elástica primaria de la instancia y reasignarla a otra instancia",
+      "D. Adjuntar una Elastic IP a la interfaz de red principal de la instancia y apuntar su dirección IP al nombre de dominio de la aplicación. Mover automáticamente la Elastic IP a una instancia secundaria si la instancia principal deja de estar disponible utilizando AWS Transit Gateway"
+    ],
+    "correct": 1,
+    "hint": "Una interfaz de red elástica (ENI) secundaria permite redirigir automáticamente el tráfico a una instancia secundaria en caso de falla.",
+    "explanation": "Opción correcta:\n\nCrear una interfaz de red elástica secundaria y apuntar su dirección IPv4 privada al nombre de dominio de la aplicación. Adjuntar la nueva interfaz de red a la instancia primaria. Si la instancia falla, mover la interfaz de red secundaria a otra instancia - Una interfaz de red elástica (ENI) secundaria permite redirigir automáticamente el tráfico a una instancia secundaria en caso de falla. La interfaz de red mantiene la dirección IPv4 privada, las direcciones Elastic IP y la dirección MAC, lo que permite una rápida conmutación por error sin necesidad de cambiar la tabla de enrutamiento ni modificar los registros DNS.\n\nOpciones incorrectas:\n\nAdjuntar una Elastic IP a la interfaz de red principal de la instancia y apuntar su dirección IP al nombre de dominio de la aplicación. Mover automáticamente la Elastic IP a una instancia secundaria si la instancia principal deja de estar disponible utilizando AWS Transit Gateway - Las Elastic IPs no son necesarias en este caso, ya que la aplicación está en una subred privada y usa direcciones IPv4 privadas. Además, AWS Transit Gateway no puede mover automáticamente una Elastic IP entre instancias EC2, ya que su propósito es conectar VPCs y redes on-premises.\n\nUsar AWS Network Firewall para desacoplar la interfaz de red elástica principal de la instancia y moverla a una nueva instancia en caso de falla - AWS Network Firewall no es una herramienta para administrar interfaces de red elásticas ni para moverlas entre instancias. Se utiliza principalmente para filtrar tráfico perimetral en una VPC, pero no puede desacoplar ni reasignar una ENI.\n\nConfigurar AWS Transfer para FTPS en modo Implicit FTPS para deshabilitar automáticamente las verificaciones de source/destination en la interfaz de red elástica primaria de la instancia y reasignarla a otra instancia - AWS Transfer for FTPS es un servicio para la transferencia de archivos segura, y no tiene relación con la reasignación de interfaces de red elásticas. Además, la desactivación de source/destination checks solo se aplica a configuraciones de gateway en EC2, pero no permite mover una interfaz de red a otra instancia.",
+    "question_en": "",
+    "options_en": [],
+    "theme": "Diseñar arquitecturas resilientes",
+    "source": "Examen 2 #65"
+  }
+]
