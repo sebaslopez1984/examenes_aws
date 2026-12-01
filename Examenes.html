@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador de Exámenes AWS</title>
-    <link rel="stylesheet" href="styles.css?v=21">
+    <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 
@@ -46,6 +46,12 @@
                 <span class="selector-label">Examen:</span>
                 <select class="exam-selector" id="exam-selector" onchange="changeExam(this.value)">
                     <option value="">Cargando exámenes...</option>
+                </select>
+            </label>
+            <label class="selector-group selector-group-full" id="domain-filter-group" style="display:none;">
+                <span class="selector-label">Dominio:</span>
+                <select class="exam-selector domain-selector" id="domain-selector" onchange="changeDomainFilter(this.value)">
+                    <option value="">Todos los dominios</option>
                 </select>
             </label>
         </div>
@@ -183,6 +189,6 @@
         import('https://esm.run/invokers-polyfill').catch(() => {});
     }
 </script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

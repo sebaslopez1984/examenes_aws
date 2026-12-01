@@ -1,0 +1,267 @@
+# ☁️ Dominio 1: Diseñar arquitecturas seguras (30%)
+
+**Examen:** AWS Certified Solutions Architect – Associate (`SAA-C03`)  
+**Peso oficial en el examen:** **30%** (el dominio de mayor peso).
+
+En `CLF-C02` te preguntaban *qué es* cada servicio de seguridad. En **`SAA-C03`** el examen te plantea un escenario con 2 o 3 servicios conectados y te pide elegir la arquitectura **más segura** (*most secure*) o con **menor sobrecarga operativa** (*least operational overhead*). Acá tenés todos los patrones, arquitecturas y trampas de examen de este dominio.
+
+---
+
+## 1. Diseño de Acceso Seguro a los Recursos de AWS (IAM, Identidad y Multi-Cuenta)
+
+### 1.1 Lógica de Evaluación de Políticas en IAM (¡Regla de Oro de Examen!)
+Cuando una identidad (usuario o rol) intenta ejecutar una acción en AWS, IAM evalúa múltiples capas de políticas. **Para que una acción sea permitida, TODAS las capas aplicables deben permitirla:**
+
+```mermaid
+flowchart LR
+  START[Solicitud API] --> DENY{¿Hay un DENY<br/>explícito en alguna capa?}
+  DENY -->|Sí| BLOCK[❌ DENEGADO FINAL]
+  DENY -->|No| SCP{¿La SCP de<br/>Organizations lo permite?}
+  SCP -->|No| BLOCK
+  SCP -->|Sí| RES{¿Resource-based<br/>Policy lo permite?}
+  RES --> PB{¿Permissions Boundary<br/>lo permite?}
+  PB -->|No| BLOCK
+  PB -->|Sí| ID{¿Identity-based<br/>Policy tiene ALLOW?}
+  ID -->|No| BLOCK
+  ID -->|Sí| OK[✅ PERMITIDO]
+```
+
+1. **Deny implícito por defecto:** todo está prohibido hasta que exista un `Allow`.
+2. **Deny explícito gana SIEMPRE:** si cualquier política (SCP, IAM, Bucket Policy, Permissions Boundary) tiene `"Effect": "Deny"`, la acción se bloquea sin importar cuántos `Allow` existan.
+3. **Intersección de límites (*Permissions Boundary* y *SCPs*):**
+   * Ni las **SCPs** (a nivel cuenta/OU) ni los **Permissions Boundaries** (a nivel usuario/rol IAM) **otorgan permisos por sí solos**.
+   * Funcionan como un **"techo máximo"** (filtro): el permiso efectivo es la **intersección** entre lo que permite el *Boundary/SCP* y lo que permite la *Identity-based Policy*.
+   * *Ejemplo típico de examen:* Un rol tiene `AdministratorAccess` (Identity Policy), pero tiene un *Permissions Boundary* que solo permite `AmazonS3FullAccess` y `AmazonEC2FullAccess`. ¿Puede crear una tabla en DynamoDB? **No**, porque está fuera del Boundary.
+
+### 1.2 Acceso Entre Cuentas (*Cross-Account Access*)
+En `SAA-C03` aparecen muchísimo escenarios donde la **Cuenta A** necesita acceder a recursos de la **Cuenta B**. Hay dos patrones principales:
+
+| Patrón | Cómo funciona | Cuándo elegirlo en el examen |
+| :--- | :--- | :--- |
+| **1. Cross-Account IAM Role (`sts:AssumeRole`)** | La Cuenta B crea un **IAM Role** con una *Trust Policy* que confía en la Cuenta A. El usuario/servicio de la Cuenta A asume el rol y recibe credenciales temporales de STS. | Cuando el servicio de destino **NO** soporta políticas basadas en recursos (ej. **DynamoDB, RDS, EC2, EKS**) o cuando el usuario necesita hacer múltiples acciones operando "como si estuviera dentro" de la Cuenta B. |
+| **2. Resource-Based Policy** (ej. *S3 Bucket Policy*, *SNS*, *SQS*, *Lambda*, *KMS Key Policy*) | El recurso en la Cuenta B tiene una política adjunta que autoriza directamente al `Principal` de la Cuenta A (y el usuario en la Cuenta A también tiene permiso IAM en su propia cuenta). | Cuando querés acceso directo desde el código/instancia **sin cambiar de rol** (asumir un rol descarta temporalmente tus permisos originales de la Cuenta A). Muy usado para **S3, SQS, SNS y KMS**. |
+
+> **⚠️ Trampa clásica — Acceso a un Bucket S3 con cifrado `SSE-KMS` desde otra cuenta:**
+> Si una instancia EC2 o función Lambda en la **Cuenta A** necesita leer/escribir objetos en un bucket S3 de la **Cuenta B** que está cifrado con una clave KMS (`SSE-KMS` con Customer Managed Key), **NO alcanza con dar permisos en S3**. Necesitás **4 piezas**:
+> 1. La **IAM Policy** del rol en la Cuenta A debe permitir `s3:GetObject`/`s3:PutObject` **Y ADEMÁS** `kms:Decrypt`/`kms:GenerateDataKey`.
+> 2. La **Bucket Policy** en la Cuenta B debe permitir el acceso al rol de la Cuenta A.
+> 3. La **KMS Key Policy** en la Cuenta B debe autorizar al rol de la Cuenta A a usar la clave.
+> 4. La clave KMS debe ser una **Customer Managed Key (CMK)** (las claves *AWS Managed* como `aws/s3` **no** permiten modificar su Key Policy para accesos cross-account).
+
+> **🔐 Seguridad con Terceros (`ExternalId`):**
+> Si contratás una empresa externa (SaaS de monitoreo o auditoría) y le das acceso a tu cuenta mediante un **Cross-Account IAM Role**, siempre debés exigir una condición **`sts:ExternalId`** en la *Trust Policy* del rol. Esto evita el **"problema del diputado confuso" (*confused deputy problem*)**, impidiendo que otro cliente de ese mismo proveedor SaaS use el servicio para espiar tu cuenta.
+
+### 1.3 Gobernanza Multi-Cuenta: Organizations, SCPs y Control Tower
+* **AWS Organizations + Service Control Policies (SCPs):**
+  * Las SCPs se aplican a la raíz (`Root` de la organización), a una **OU** o a una **cuenta individual**, y se **heredan** hacia abajo en el árbol.
+  * **No afectan** a la *Management Account* (cuenta maestra/administradora), pero **SÍ restringen a todos los usuarios de las cuentas miembro, incluido el usuario Root de cada cuenta hija**.
+  * **Caso típico de examen:** *"Impedir que cualquier cuenta de la OU de Desarrollo lance instancias fuera de `us-east-1` o borre trails de CloudTrail"* → **SCP con `Deny` explícito** basado en la condición `aws:RequestedRegion` o sobre `cloudtrail:StopLogging`.
+* **AWS Control Tower:**
+  * Orquesta una **Landing Zone** multi-cuenta automatizada siguiendo mejores prácticas (crea cuentas de Log Archive y Audit automáticamente).
+  * Aplica **Guardrails (Controles):**
+    * **Preventivos (*Preventive*):** impiden que ocurra una acción prohibida → se implementan por debajo con **SCPs**.
+    * **Detectivos (*Detective*):** detectan si un recurso ya creado incumple una norma (ej. volumen EBS sin cifrar) → se implementan por debajo con **AWS Config Rules**.
+
+### 1.4 Federación de Identidades, SSO, Active Directory y Cognito
+
+| Escenario en el enunciado | Solución de Arquitectura Correcta |
+| :--- | :--- |
+| Empleados corporativos quieren entrar a **múltiples cuentas de AWS** y apps empresariales con **Single Sign-On (SSO)** | **AWS IAM Identity Center** (antes AWS SSO). Puede usar su propio directorio o conectarse al IdP de la empresa (Okta, Azure AD, Active Directory). |
+| Integrar **Microsoft Active Directory on-premises** para que usuarios de AD inicien sesión en AWS o unan instancias EC2 Windows al dominio | **AWS Directory Service**:<br/>• **AWS Managed Microsoft AD:** directorio AD completo en AWS; permite establecer una **relación de confianza (*Forest Trust*)** unidireccional o bidireccional con el AD on-premises. Necesario para **Amazon RDS for SQL Server / FSx for Windows**.<br/>• **AD Connector:** es solo un **proxy** que reenvía las solicitudes de autenticación al AD on-premises (sin guardar datos en la nube). Requiere VPN o Direct Connect activa.<br/>• **Simple AD:** directorio básico compatible con Samba 4 para pocas cuentas, **no** soporta trusts con AD on-premises. |
+| Usuarios finales de una **app móvil o web** necesitan registrarse, iniciar sesión (incluso con Google/Facebook/Apple o MFA) y validar un token JWT en **API Gateway / ALB** | **Amazon Cognito User Pools** (directorio de usuarios que maneja el *sign-up / sign-in* y emite tokens JWT). |
+| Usuarios de una app móvil/web necesitan **subir archivos directamente a un bucket S3 o escribir en una tabla DynamoDB** sin pasar por el servidor backend | **Amazon Cognito Identity Pools (Federated Identities):** intercambia el token de login (de un User Pool o de Google/Facebook/SAML) por **credenciales temporales de AWS (STS)** asociadas a un IAM Role. |
+
+> **🎯 Truco de memoria rápida (Directory Service):**
+> * *"Sin almacenar credenciales en AWS / redirigir autenticación al AD local"* → **AD Connector**.
+> * *"Relación de confianza (Trust) con AD local / RDS for SQL Server con Windows Auth / FSx for Windows"* → **AWS Managed Microsoft AD**.
+
+---
+
+## 2. Diseño de Redes, Cargas de Trabajo y Aplicaciones Seguras
+
+### 2.1 Arquitectura VPC Multicapa y Encadenamiento de Security Groups (*SG Referencing*)
+El diseño clásico y más preguntado en `SAA-C03` es la **arquitectura de 3 capas (Three-Tier Architecture)** repartida en al menos 2 AZs:
+
+```mermaid
+flowchart LR
+  INET((Internet)) --> IGW[Internet Gateway]
+  IGW --> ALB[ALB en Subredes Públicas<br/>SG-ALB: Allow 443 desde 0.0.0.0/0]
+  ALB --> APP[Instancias EC2 / ECS en Subredes Privadas App<br/>SG-APP: Allow 8080 SOLO desde SG-ALB]
+  APP --> DB[(RDS / Aurora en Subredes Privadas DB<br/>SG-DB: Allow 3306/5432 SOLO desde SG-APP)]
+  APP --> NAT[NAT Gateway en Subred Pública]
+  NAT --> IGW
+```
+
+* **Encadenamiento de Security Groups (*Security Group Referencing* — ¡Fija de examen!):**
+  * En vez de abrir el puerto de las instancias EC2 o de la base de datos a un rango de IPs (`CIDR`), porque las IPs cambian cuando el Auto Scaling Group agrega o quita instancias, configurás como **origen (`Source`) el ID del Security Group de la capa anterior**:
+    * `SG-ALB`: Permite entrada `HTTPS (443)` desde `0.0.0.0/0`.
+    * `SG-APP`: Permite entrada `HTTP (8080)` **únicamente desde `SG-ALB`**. (Así nadie puede saltearse el balanceador y pegarle directo a las EC2).
+    * `SG-DB`: Permite entrada `3306/5432` **únicamente desde `SG-APP`**.
+  * *Detalle técnico:* Referenciar un Security Group funciona dentro de la misma VPC y también a través de **VPC Peering** (en la misma Región) o **Transit Gateway** (si está habilitado el soporte de SG).
+
+### 2.2 Security Groups vs. Network ACLs (NACLs) en Escenarios de Examen
+
+| Aspecto | Security Group (SG) | Network ACL (NACL) |
+| :--- | :--- | :--- |
+| **Nivel donde actúa** | **Instancia / ENI** (interfaz de red) | **Subred completa** |
+| **Estado** | **Stateful (con estado):** si permitís la entrada, la respuesta sale sola sin importar las reglas de salida. | **Stateless (sin estado):** tenés que permitir explícitamente el puerto de entrada **Y los puertos efímeros (`1024-65535`)** en la dirección contraria para que vuelva la respuesta. |
+| **Tipos de reglas** | **Solo `ALLOW`** (no podés bloquear una IP puntual). | **`ALLOW` y `DENY`** (evaluadas por número de regla de menor a mayor, ej. regla 90 antes que regla 100). |
+| **Pregunta típica de SAA-C03** | *"Asegurar que las instancias EC2 solo acepten tráfico proveniente del Application Load Balancer"* → **Referenciar el SG del ALB en el SG de EC2**. | *"Bloquear inmediatamente un conjunto de 5 direcciones IP maliciosas que atacan la aplicación detrás de un NLB/EC2"* → **Regla `DENY` en la NACL** (o AWS WAF si hay ALB/CloudFront). |
+
+### 2.3 Conectividad Privada a Servicios sin Salir a Internet (VPC Endpoints y PrivateLink)
+Cuando instancias en subredes privadas necesitan conectarse a otros servicios de AWS y el enunciado exige **"que el tráfico NO pase por la Internet pública"** (o querés **ahorrar el enorme costo por GB del NAT Gateway**):
+
+| Tipo de Endpoint | Servicios Soportados | Cómo funciona por dentro | Costo y Seguridad |
+| :--- | :--- | :--- | :--- |
+| **VPC Gateway Endpoint** | **ÚNICAMENTE `Amazon S3` y `Amazon DynamoDB`** *(¡Memorizalo!)* | Agrega una entrada con un *prefix list* (`pl-xxxx`) en la **Route Table** de la subred privada. No usa ENI ni Security Groups. | **100% GRATIS**. Se asegura con **VPC Endpoint Policies** y **S3 Bucket Policies** usando la condición `aws:sourceVpce` o `aws:SourceVpc`. |
+| **VPC Interface Endpoint (`AWS PrivateLink`)** | Casi todos los demás servicios de AWS (`SQS`, `SNS`, `KMS`, `Secrets Manager`, `SSM`, `ECR`, `CloudWatch`, `Kinesis` y también `S3` si se accede desde **on-premises** vía Direct Connect/VPN). | Crea una **ENI (interfaz de red con IP privada)** dentro de tu subred y usa DNS privado. | **Se paga por hora + GB procesado**. Se protege con **Security Groups** (debe permitir entrada en puerto `443` desde la VPC) + Endpoint Policy. |
+
+> **🔥 Caso estrella de `SAA-C03` — Exponer un microservicio propio a otras VPCs o cuentas:**
+> * **Problema:** Una empresa tiene un microservicio en su VPC y quiere que decenas de clientes (en sus propias VPCs de otras cuentas de AWS) lo consuman de forma privada, **incluso si las VPCs tienen rangos de IP (CIDR) superpuestos**, y sin abrir el acceso a toda la red del otro.
+> * **Solución ganadora:** Colocar un **Network Load Balancer (NLB)** delante del servicio, crear un **VPC Endpoint Service (AWS PrivateLink)** y que los clientes se conecten mediante un **Interface VPC Endpoint**.
+> * **¿Por qué NO usar VPC Peering acá?** Porque VPC Peering **no funciona si hay CIDRs superpuestos**, expone el enrutamiento entre ambas redes y no escala bien para decenas de clientes externos.
+
+### 2.4 Acceso Seguro a Instancias EC2 Privadas: Session Manager vs. Bastion Host
+* **El método moderno y favorito del examen (`LEAST operational overhead` + `MOST secure`):** **AWS Systems Manager Session Manager**.
+  * No requiere abrir el puerto `22 (SSH)` ni `3389 (RDP)` en el Security Group.
+  * No requiere administrar claves SSH (`Key Pairs`) ni pagar una instancia pública adicional (*Bastion Host*).
+  * Puede registrar todos los comandos ejecutados por el administrador en **S3** o **CloudWatch Logs** y auditar las sesiones en **CloudTrail**.
+  * **¿Qué necesita para funcionar en una subred privada sin Internet?**
+    1. El **SSM Agent** instalado (ya viene preinstalado en Amazon Linux 2 / 2023 y Ubuntu).
+    2. Un **IAM Instance Profile (Rol IAM)** adjunto a la EC2 con la política **`AmazonSSMManagedInstanceCore`**.
+    3. Conectividad hacia el servicio SSM: ya sea mediante un **NAT Gateway** o, si no hay salida a Internet, creando **VPC Interface Endpoints** para `ssm`, `ssmmessages` y `ec2messages`.
+
+### 2.5 Seguridad Perimetral: WAF, Shield, Network Firewall y Firewall Manager
+
+| Servicio | Qué resuelve en un escenario de arquitectura |
+| :--- | :--- |
+| **AWS WAF** | Protege contra ataques **Capa 7 (HTTP/HTTPS)**: SQL Injection (SQLi), Cross-Site Scripting (XSS), bloqueo por país (*Geo-Match*), bloqueo de IPs maliciosas y **Rate-Based Rules** (bloquea automáticamente una IP si supera X peticiones en 5 minutos, ideal contra ataques DDoS de capa 7 o fuerza bruta).<br/>**¿Dónde se puede adjuntar?** `CloudFront`, `Application Load Balancer (ALB)`, `API Gateway`, `AWS AppSync` y `Cognito User Pools`. *(¡Ojo: NO se adjunta a NLB ni directamente a una EC2 ni a un bucket S3 solo!)* |
+| **AWS Shield Advanced** | Protección DDoS avanzada (Capas 3, 4 y 7) para `CloudFront`, `Route 53`, `ALB`, `Global Accelerator` y `Elastic IP (EC2)`. Incluye acceso 24/7 al **SRT/DRT (Shield Response Team)** y **protección financiera contra picos de factura** causados por un escalado durante un ataque DDoS. |
+| **AWS Network Firewall** | Firewall de red a nivel **VPC** (Capas 3 a 7). Casos clave de examen:<br/>• **Filtrar tráfico SALIENTE desde la VPC por nombre de dominio (FQDN)** (ej. permitir que las EC2 privadas solo salgan a `*.example.com` por HTTPS).<br/>• Inspección profunda de paquetes (DPI) y prevención de intrusiones (**IPS** / reglas Suricata) para todo el tráfico que entra/sale del Internet Gateway, VPN o Transit Gateway. |
+| **AWS Firewall Manager** | **Gobernanza centralizada multi-cuenta** (integrado con AWS Organizations): aplica automáticamente reglas de `WAF`, `Shield Advanced`, `Security Groups`, `Network Firewall` y políticas de `Route 53 Resolver DNS Firewall` a todas las cuentas y recursos nuevos que se creen en la organización. |
+
+### 2.6 Detección de Amenazas, Vulnerabilidades y Remediación Automática
+En `SAA-C03` suelen pedirte **automatizar la respuesta** ante un incidente sin intervención humana:
+
+```mermaid
+flowchart LR
+  SRC[GuardDuty / Config / Inspector] -->|Hallazgo / No conformidad| EB[Amazon EventBridge<br/> o SSM Automation]
+  EB -->|Dispara acción automática| ACT[AWS Lambda / Systems Manager<br/>Ej: aislar EC2, revocar rol, cerrar bucket S3]
+  EB -->|Notifica al equipo SecOps| SNS[Amazon SNS -> Email / Slack]
+```
+
+* **Amazon GuardDuty:** Analiza continuamente **CloudTrail Event Logs**, **VPC Flow Logs**, **DNS Query Logs**, **EKS Audit Logs**, **S3 Data Events**, **RDS Login Activity** y volúmenes **EBS (Malware Protection)** usando Machine Learning. Detecta minería de criptomonedas, comunicación con servidores Command & Control (C&C), exfiltración de datos o credenciales comprometidas.
+  * *Patrón de examen:* GuardDuty **detecta**, pero **no bloquea** por sí solo. Para bloquear automáticamente la IP atacante, hacés: **`GuardDuty` → `Amazon EventBridge` → `AWS Lambda`** (que actualiza una **NACL** o un **IP Set de AWS WAF**).
+* **Amazon Inspector:** Escanea automáticamente **instancias EC2** (usando el **SSM Agent**, sin necesitar un agente propio adicional), **imágenes de contenedores en Amazon ECR** (al hacer `push`) y **funciones AWS Lambda** (código y dependencias) en busca de vulnerabilidades de software (**CVEs**) y exposición de red no deseada.
+* **Amazon Macie:** Usa ML y patrones (regex) para descubrir **datos sensibles (PII, tarjetas de crédito, datos médicos HIPAA, credenciales)** dentro de buckets de **Amazon S3**. También se integra con **EventBridge** para alertar o remediar automáticamente si alguien sube un archivo con PII a un bucket compartido.
+* **AWS Config:** Evalúa si la configuración de tus recursos cumple las políticas de la empresa (ej. `s3-bucket-public-read-prohibited`, `encrypted-volumes`, `iam-user-mfa-enabled`) y guarda el **historial completo de configuración en el tiempo**.
+  * **Remediación automática sin código:** AWS Config puede ejecutar directamente documentos de **AWS Systems Manager Automation (`SSM Automation`)** (ej. `AWS-DisableS3BucketPublicReadWrite`) para corregir el recurso al instante.
+
+---
+
+## 3. Controles de Seguridad de Datos, Cifrado y Secretos
+
+### 3.1 Los 4 Métodos de Cifrado en Reposo en Amazon S3 (¡Fija absoluta!)
+Todos los objetos nuevos en S3 se cifran por defecto con `SSE-S3`, pero el examen evalúa cuándo elegir cada uno según los requisitos de auditoría y control de claves:
+
+| Método | Quién administra la clave y quién hace el cifrado | Frase gatillo en el examen `SAA-C03` |
+| :--- | :--- | :--- |
+| **`SSE-S3`** *(Server-Side Encryption with S3-Managed Keys)* | AWS administra la clave (`AES-256`) y S3 cifra el objeto. | *"Cifrado en reposo con la menor sobrecarga operativa y sin costo adicional de gestión de claves"*. |
+| **`SSE-KMS`** *(Server-Side Encryption with KMS Keys)* | La clave vive en **AWS KMS** (podés usar una Customer Managed Key) y S3 cifra el objeto. | *"Se requiere **auditar quién y cuándo usó la clave de cifrado** (vía CloudTrail)", "controlar permisos sobre la clave por separado" o "rotar la clave anualmente o bajo demanda"*. |
+| **`SSE-C`** *(Server-Side Encryption with Customer-Provided Keys)* | **El cliente guarda y administra sus propias claves fuera de AWS** y las envía en cada petición HTTPS; S3 cifra/descifra en memoria y descarta la clave. | *"La empresa quiere que AWS haga el cifrado en el servidor, pero **exige mantener el control total de las claves en su propio data center** sin almacenarlas en AWS"*. (Requiere **HTTPS** obligatorio). |
+| **Client-Side Encryption** | **El cliente cifra el archivo en su propia aplicación ANTES de subirlo** (usando *AWS Encryption SDK* o *S3 Encryption Client*). | *"Los datos deben estar cifrados **antes de salir del servidor on-premises** / AWS nunca debe recibir los datos en texto plano"*. |
+
+> **⚠️ Trampa de rendimiento y costo con `SSE-KMS` en S3:**
+> Cuando tenés millones de objetos en S3 cifrados con `SSE-KMS`, cada lectura/escritura hace una llamada a la API de KMS. Eso puede generar altos costos y chocar contra la **cuota de peticiones por segundo (throttling) de AWS KMS** (5.500 a 30.000 req/s según la región).
+> * **Solución de examen:** Activar **S3 Bucket Keys**. Esto genera una clave a nivel de bucket temporal a partir de KMS y **reduce las llamadas y el costo de KMS hasta en un 99%**.
+
+> **🔒 Cómo obligar a que todas las conexiones a S3 usen HTTPS (Cifrado en tránsito):**
+> En una **S3 Bucket Policy**, agregás una regla con `"Effect": "Deny"`, `"Principal": "*"` y la condición booleana:
+> `"Condition": { "Bool": { "aws:SecureTransport": "false" } }`.
+> *(Trampa: nunca uses `"Allow"` con `aws:SecureTransport: true` porque si no ponés Principal específico terminarías haciendo público el bucket a cualquiera que entre por HTTPS).*
+
+### 3.2 Patrones de Acceso Seguro a S3: OAC, Presigned URLs, Access Points y Object Lock
+* **CloudFront + S3 Privado con `Origin Access Control (OAC)` (reemplazo de OAI):**
+  * Si servís una web estática o archivos privados por CloudFront, el bucket S3 debe tener **Block Public Access activado** (100% privado).
+  * Configurás un **Origin Access Control (OAC)** en la distribución de CloudFront y una **S3 Bucket Policy** que solo permita `s3:GetObject` al servicio `cloudfront.amazonaws.com` para el ARN de tu distribución.
+  * *¿Cuándo usar **CloudFront Signed URLs** vs **CloudFront Signed Cookies**?* (Para contenido premium/pago distribuido por CloudFront):
+    * **Signed URL:** para dar acceso temporal a **1 archivo individual** (ej. descarga de un instalador o un PDF comprado).
+    * **Signed Cookies:** para dar acceso temporal a **múltiples archivos** sin cambiar las URLs (ej. todos los segmentos `.ts` de un video en streaming HLS o toda el área de suscriptores de un diario).
+* **S3 Presigned URLs (URLs Prefirmadas):**
+  * Permiten que un usuario (sin cuenta de AWS) **suba (`PUT`) o descargue (`GET`) un objeto específico directamente hacia/desde un bucket S3 privado** por un tiempo limitado.
+  * *Ventaja arquitectónica clave:* si los usuarios suben videos de 5 GB, en vez de pasar el archivo por tu servidor EC2/Lambda/API Gateway (que tiene límite de payload de **10 MB**), tu backend les devuelve una **S3 Presigned URL** y el navegador del usuario sube el archivo **directamente a S3**.
+* **S3 Access Points:**
+  * Cuando un mismo bucket S3 (Data Lake) es compartido por decenas de equipos o aplicaciones con permisos distintos y la *Bucket Policy* se vuelve inmanejable (o supera el límite de 20 KB), creás un **S3 Access Point** para cada equipo/aplicación con su propia política dedicada (y podés restringir ese Access Point para que solo sea accesible desde una VPC específica).
+* **S3 Object Lock (WORM — *Write Once, Read Many*) vs. Glacier Vault Lock:**
+  * **S3 Object Lock** (requiere **S3 Versioning** activado): impide borrar o modificar una versión de un objeto durante un periodo de retención:
+    * **Modo Cumplimiento (*Compliance Mode*):** **NADIE** (ni siquiera el usuario Root de la cuenta) puede borrar el objeto ni acortar el periodo de retención hasta que venza. *(Respuesta para regulaciones financieras/legales estrictas en S3).*
+    * **Modo Gobernanza (*Governance Mode*):** los usuarios normales no pueden borrarlo, pero un administrador con el permiso especial `s3:BypassGovernanceRetention` sí puede modificarlo o borrarlo si hace falta.
+    * **Retención Legal (*Legal Hold*):** bloquea el borrado de forma **indefinida** (sin fecha de vencimiento) hasta que alguien con permiso `s3:PutObjectLegalHold` quite la retención (ej. mientras dura un juicio o auditoría).
+  * **S3 Glacier Vault Lock:** aplica políticas WORM inmutables directamente sobre una bóveda de **S3 Glacier** (una vez bloqueada la política tras 24 h de validación, nadie puede cambiarla).
+
+### 3.3 AWS KMS vs. AWS CloudHSM y Cifrado de EBS / RDS
+
+| Servicio | Cuándo elegirlo en el examen |
+| :--- | :--- |
+| **AWS KMS (Key Management Service)** | Servicio gestionado (multi-tenant), integrado nativamente con casi todo AWS (EBS, S3, RDS, DynamoDB, Secrets Manager).<br/>• **AWS Managed Keys (`aws/ebs`, `aws/s3`):** gratis, rotan automáticamente cada **1 año**, no podés editar la Key Policy ni usarlas cross-account.<br/>• **Customer Managed Keys (CMK):** cuestan USD 1/mes, controlás la Key Policy, sirven para **cross-account**, la rotación automática es opcional (cada **1 año**; o podés hacer rotación bajo demanda).<br/>• **Imported Key Material:** traés tu propio material criptográfico a KMS, pero **no soporta rotación automática** (tenés que rotarla manualmente). |
+| **AWS CloudHSM** | Hardware criptográfico físico **dedicado a un solo cliente (*single-tenant*)** dentro de tu VPC, validado con **FIPS 140-2 / 140-3 Nivel 3**, donde **AWS no tiene acceso alguno a las claves**. Elegilo cuando el enunciado mencione: *"hardware dedicado single-tenant"*, *"control exclusivo de claves bajo estándar FIPS 140-2 Nivel 3"* o *"aceleración criptográfica PKCS#11 / JCE / CNG o descarga SSL/TLS"*. |
+
+> **🔄 Cómo cifrar un volumen EBS o una base de datos RDS que YA existe sin cifrar (¡Clásico de examen!):**
+> No podés activar un botón "Cifrar" sobre un volumen EBS o instancia RDS en caliente que fue creada sin cifrado. El procedimiento correcto siempre pasa por un **Snapshot**:
+> 1. Crear un **Snapshot** del volumen EBS o de la base de datos RDS sin cifrar.
+> 2. **Copiar el Snapshot** (`Copy Snapshot`) y marcar la casilla **Encrypt this snapshot** eligiendo la clave KMS (para EBS incluso podés cifrar directamente al restaurar el volumen desde el snapshot original).
+> 3. **Crear el nuevo volumen EBS o restaurar la nueva instancia RDS** a partir del snapshot cifrado y reemplazar el recurso original.
+> *(Tip Pro: En la configuración regional de EC2 podés activar **"Always encrypt new EBS volumes"** por defecto para que nadie vuelva a crear un volumen sin cifrar).*
+
+### 3.4 Gestión de Secretos y Certificados: Secrets Manager vs. Parameter Store vs. ACM
+
+| Servicio | Características clave de examen (`SAA-C03`) |
+| :--- | :--- |
+| **AWS Secrets Manager** | • Diseñado específicamente para credenciales, contraseñas de BD y API keys.<br/>• **Rotación automática de credenciales** lista para usar (integración nativa con **Amazon RDS, Aurora, Redshift y DocumentDB** usando una función Lambda provista por AWS).<br/>• Soporta **replicación de secretos en múltiples Regiones** (ideal para DR multi-región).<br/>• Tiene costo por secreto almacenado (USD 0.40/mes) y por llamadas API. |
+| **SSM Parameter Store** | • Almacena parámetros de configuración (texto plano), listas o secretos cifrados con KMS (`SecureString`) en una **jerarquía de rutas** (ej. `/prod/billing-app/db-string`).<br/>• **Standard Tier es GRATIS** (hasta 10.000 parámetros de hasta 4 KB).<br/>• **NO incluye rotación automática nativa** (para rotar habría que programar manualmente EventBridge + Lambda; si el examen pide rotación automática con RDS y menor esfuerzo operativo → siempre es **Secrets Manager**). |
+| **AWS Certificate Manager (ACM)** | • Crea y **renueva automáticamente** certificados SSL/TLS públicos de forma gratuita para integrarlos con **`ALB`, `NLB`, `CloudFront`, `API Gateway` y `Elastic Beanstalk`**.<br/>• **⚠️ Regla de oro para CloudFront:** para asociar un certificado de ACM a una distribución de **Amazon CloudFront**, el certificado **DEBE estar creado en la región `us-east-1` (N. Virginia)**, sin importar en qué región estén tus servidores origen.<br/>• No podés exportar el archivo de clave privada de un certificado público gratuito de ACM para instalarlo manualmente dentro del disco de una instancia EC2 común (en su lugar, ponés un **ALB** delante de la EC2 con el certificado en ACM). |
+
+---
+
+## 4. Cazador de Palabras Clave del Dominio 1 (SAA-C03)
+
+| Si el enunciado del examen menciona... | La solución arquitectónica correcta es... |
+| :--- | :--- |
+| *"Credenciales de base de datos RDS que deben rotar automáticamente cada 30 días"* | **`AWS Secrets Manager`** (integración nativa de rotación con RDS/Aurora). |
+| *"Guardar parámetros de configuración jerárquicos y secretos simples sin costo adicional"* | **`AWS Systems Manager Parameter Store`** (Standard tier con `SecureString` + KMS). |
+| *"Conectarse por consola/shell a instancias EC2 en subredes privadas sin abrir el puerto 22 ni usar Bastion Host"* | **`AWS Systems Manager Session Manager`** + Rol IAM `AmazonSSMManagedInstanceCore`. |
+| *"Instancias EC2 en subred privada deben acceder a S3 o DynamoDB sin pasar por Internet ni pagar NAT Gateway"* | **`VPC Gateway Endpoint`** (gratis, se configura en la Route Table). |
+| *"Instancias privadas deben acceder a SQS / KMS / Secrets Manager / ECR sin salir a Internet"* | **`VPC Interface Endpoint (AWS PrivateLink)`** (crea una ENI privada en la subred). |
+| *"Exponer un servicio propio a decenas de VPCs de otras cuentas aunque tengan rangos de IP (CIDR) superpuestos"* | **`Network Load Balancer (NLB)` + `VPC Endpoint Service (AWS PrivateLink)`**. |
+| *"Servir archivos de un bucket S3 privado a través de CloudFront sin hacer público el bucket"* | **`Origin Access Control (OAC)`** en CloudFront + S3 Bucket Policy que permita solo a CloudFront. |
+| *"Permitir que usuarios suban o descarguen archivos pesados directamente a un bucket S3 privado por 15 minutos"* | **`S3 Presigned URL` (URL Prefirmada)** generada por el backend. |
+| *"Dar acceso temporal a UN archivo premium en CloudFront vs. a MÚLTIPLES archivos (ej. streaming de video)"* | 1 archivo = **`CloudFront Signed URL`** · Múltiples archivos = **`CloudFront Signed Cookies`**. |
+| *"Reducir costos y evitar throttling de KMS cuando millones de objetos en S3 usan SSE-KMS"* | Activar **`S3 Bucket Keys`**. |
+| *"Cifrado en S3 donde la empresa exige guardar las claves fuera de AWS pero que S3 haga el cifrado"* | **`SSE-C`** (Server-Side Encryption with Customer-Provided Keys). |
+| *"Evitar que nadie, ni siquiera el usuario Root, pueda borrar archivos en S3 durante 7 años por ley"* | **`S3 Object Lock`** en **`Compliance Mode`** (con S3 Versioning habilitado). |
+| *"Bloquear una retención en S3 de forma indefinida mientras dura una investigación judicial"* | **`S3 Object Lock` — `Legal Hold`**. |
+| *"Asegurar que las instancias EC2 solo reciban tráfico desde el ALB y la BD RDS solo desde las EC2"* | **Encadenamiento de Security Groups (*SG Referencing*)**: usar el ID del SG anterior como origen. |
+| *"Bloquear explícitamente 3 direcciones IP específicas que atacan una instancia en la subred"* | Regla **`DENY` en la `Network ACL (NACL)`** (o `AWS WAF` si pasa por ALB/CloudFront/API Gateway). |
+| *"Proteger una API o web en ALB/CloudFront contra SQLi, XSS y limitar peticiones por IP (fuerza bruta)"* | **`AWS WAF`** con *Managed Rules* y una **Rate-Based Rule**. |
+| *"Filtrar el tráfico saliente de toda la VPC para que las instancias solo puedan conectarse a dominios (FQDN) aprobados"* | **`AWS Network Firewall`** (o *Route 53 Resolver DNS Firewall* para bloqueo a nivel DNS). |
+| *"Impedir que cualquier cuenta miembro de una OU cree recursos en regiones no autorizadas"* | **`Service Control Policy (SCP)`** en **`AWS Organizations`**. |
+| *"Establecer una relación de confianza (Forest Trust) con el Active Directory on-premises para usar RDS SQL Server"* | **`AWS Directory Service — AWS Managed Microsoft AD`**. |
+| *"Autenticar con el Active Directory on-premises sin almacenar ningún dato de directorio en la nube"* | **`AWS Directory Service — AD Connector`**. |
+| *"Dar acceso a una empresa tercera para que audite nuestra cuenta evitando el problema del diputado confuso"* | **`Cross-Account IAM Role`** con condición **`sts:ExternalId`** en la Trust Policy. |
+| *"Detectar automáticamente archivos con datos personales (PII) en S3 y alertar"* | **`Amazon Macie`** integrado con **`Amazon EventBridge`** + **`Amazon SNS`**. |
+| *"Detectar actividad maliciosa en logs de VPC/CloudTrail/DNS con ML y aislar el recurso automáticamente"* | **`Amazon GuardDuty`** → **`Amazon EventBridge`** → **`AWS Lambda`**. |
+| *"Hardware dedicado single-tenant FIPS 140-2/3 Nivel 3 donde AWS no tiene acceso a las claves"* | **`AWS CloudHSM`**. |
+| *"Control total del material de clave en CloudHSM pero integrado con KMS y auditable fuera de CloudTrail"* | **`AWS KMS Custom Key Store` respaldado por `AWS CloudHSM`**. |
+| *"Certificado SSL/TLS con renovación automática para asociar a una distribución de CloudFront"* | **`AWS Certificate Manager (ACM)`** creado obligatoriamente en la región **`us-east-1`**. |
+| *"Certificado SSL/TLS para un API Gateway Regional en `us-east-2` con dominio personalizado"* | **`AWS Certificate Manager (ACM)`** en la **misma región (`us-east-2`)** + registro `Alias` en Route 53. |
+| *"Un solo ALB atendiendo múltiples dominios distintos con HTTPS sin reprovisionar el certificado"* | **Vincular múltiples certificados SSL al mismo listener del ALB usando `SNI` (*Server Name Indication*)**. |
+| *"Cifrar secretos y credenciales almacenados en el almacén clave-valor `etcd` de Amazon EKS"* | **Habilitar el cifrado de secretos en `etcd` usando una clave de `AWS KMS`**. |
+| *"Exigir contraseña antes de ejecutar comandos (`MULTI EXEC`) en Amazon ElastiCache for Redis"* | **Habilitar `Redis AUTH` (`--auth-token`) y cifrado en tránsito (`--transit-encryption-enabled`)**. |
+| *"Autenticar instancias EC2 contra RDS MySQL/PostgreSQL mediante un token temporal (15 min) sin contraseñas"* | **`IAM DB Authentication`** (autenticación de base de datos con IAM). |
+| *"Establecer conexión SSL desde instancias EC2 hacia RDS"* | **Descargar el certificado raíz (CA) de Amazon RDS e importarlo en las instancias EC2**. |
+| *"Obligar a que todos los objetos subidos a S3 estén cifrados y pertenezcan al dueño del bucket (cross-account)"* | **S3 Bucket Policy exigiendo el encabezado `x-amz-server-side-encryption` y el ACL `bucket-owner-full-control`**. |
+| *"Comunicación saliente sobre IPv6 desde subred privada hacia Internet bloqueando conexiones entrantes"* | **`Egress-Only Internet Gateway`** (+ `AWS Network Firewall` si pide inspección de tráfico). |
+| *"Permitir que equipos desplieguen productos/plantillas preaprobadas sin darles permisos amplios de IAM"* | **`AWS Service Catalog`** (portafolios de productos). |
+| *"Gobernar y compartir un Data Lake en S3 entre múltiples cuentas sin duplicar datos"* | **`AWS Lake Formation`** con control de acceso basado en etiquetas (**`LF-TBAC`**) y permiso `lakeformation:GetDataAccess`. |
+| *"Registrar IP de origen, puerto y protocolo del tráfico de red que llega a un Elastic Load Balancer"* | **Crear un `VPC Flow Log` para cada interfaz de red (`ENI`) vinculada al ELB**. |
+| *"Descargar informes regulatorios SOC, PCI-DSS, ISO o acuerdos BAA de HIPAA"* | **`AWS Artifact`**. |

@@ -33,6 +33,7 @@ let selectedOption = null;
 let userAnswers = {};
 let flaggedQuestions = [];
 let currentExamFile = '';
+let selectedDomain = '';
 // true cuando el "Modo Examen" está activo: no se revela acierto/error hasta el final.
 let examMode = false;
 // true una vez que se mostró el veredicto final del Modo Examen. A partir de ahí
@@ -154,11 +155,13 @@ async function loadCertification(certId, preferredExam = null) {
 
         questions = [];
         currentExamFile = '';
+        selectedDomain = '';
         userAnswers = {};
         flaggedQuestions = [];
         reviewingFromResults = false;
         examMode = false;
         examFinished = false;
+        populateDomainFilter();
         updateExamModeUI();
 
         document.getElementById('results-body').style.display = 'none';
@@ -435,6 +438,147 @@ function normalizeQuestions(raw) {
     });
 }
 
+const NO_DOMAIN_VALUE = '__NO_DOMAIN__';
+
+const DOMAIN_NUMBER_RULES = [
+    // SAA-C03
+    { num: 1, match: /arquitecturas\s+seguras/i },
+    { num: 2, match: /arquitecturas\s+resilientes/i },
+    { num: 3, match: /arquitecturas\s+de\s+alto\s+rendimiento/i },
+    { num: 4, match: /arquitecturas\s+con\s+precio\s+optimizado|optimizadas\s+en\s+costos/i },
+    // CLF-C02
+    { num: 1, match: /^conceptos\s+de(l)?\s+(cloud|la\s+nube)/i },
+    { num: 2, match: /^seguridad\s+y\s+(normativa|cumplimiento)/i },
+    { num: 3, match: /^tecnolog[íi]a(\s+y\s+servicios)?/i },
+    { num: 4, match: /^facturaci[óo]n/i }
+];
+
+function getDomainNumber(domain) {
+    if (!domain) return null;
+    const explicit = domain.match(/^dominio\s*(\d+)/i);
+    if (explicit) return parseInt(explicit[1], 10);
+    const rule = DOMAIN_NUMBER_RULES.find((r) => r.match.test(domain));
+    return rule ? rule.num : null;
+}
+
+function formatDomainLabel(domain) {
+    if (!domain) return '';
+    if (/^dominio\s*\d+/i.test(domain)) return domain;
+    const num = getDomainNumber(domain);
+    return num ? `Dominio ${num} - ${domain}` : domain;
+}
+
+function compareDomains(a, b) {
+    const numA = getDomainNumber(a);
+    const numB = getDomainNumber(b);
+    if (numA !== null && numB !== null && numA !== numB) {
+        return numA - numB;
+    }
+    if (numA !== null && numB === null) return -1;
+    if (numA === null && numB !== null) return 1;
+    return a.localeCompare(b, 'es', { sensitivity: 'base' });
+}
+
+function getQuestionDomain(q) {
+    return (q && q.theme && String(q.theme).trim()) ? String(q.theme).trim() : '';
+}
+
+function getFilteredIndices() {
+    if (!selectedDomain) {
+        return questions.map((_, idx) => idx);
+    }
+    const indices = [];
+    questions.forEach((q, idx) => {
+        const domain = getQuestionDomain(q);
+        if (selectedDomain === NO_DOMAIN_VALUE) {
+            if (!domain) indices.push(idx);
+        } else if (domain === selectedDomain) {
+            indices.push(idx);
+        }
+    });
+    return indices;
+}
+
+function syncDomainSelectorUI() {
+    const select = document.getElementById('domain-selector');
+    if (!select) return;
+    select.value = selectedDomain;
+    select.classList.toggle('is-filtered', Boolean(selectedDomain));
+}
+
+function populateDomainFilter() {
+    const group = document.getElementById('domain-filter-group');
+    const select = document.getElementById('domain-selector');
+    selectedDomain = '';
+    if (!group || !select) return;
+
+    const counts = {};
+    let unthemedCount = 0;
+    questions.forEach((q) => {
+        const domain = getQuestionDomain(q);
+        if (domain) {
+            counts[domain] = (counts[domain] || 0) + 1;
+        } else {
+            unthemedCount++;
+        }
+    });
+
+    const domains = Object.keys(counts).sort(compareDomains);
+
+    // Mostrar el selector solo si el examen tiene dominios útiles para filtrar
+    // (al menos 2 dominios distintos, o 1 dominio + preguntas sin dominio).
+    const shouldShow = domains.length >= 2 || (domains.length === 1 && unthemedCount > 0);
+    if (!shouldShow) {
+        group.style.display = 'none';
+        select.innerHTML = '<option value="">Todos los dominios</option>';
+        syncDomainSelectorUI();
+        return;
+    }
+
+    select.innerHTML = '';
+
+    const allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.innerText = `Todos los dominios (${questions.length})`;
+    select.appendChild(allOpt);
+
+    domains.forEach((domain) => {
+        const opt = document.createElement('option');
+        opt.value = domain;
+        opt.innerText = `${formatDomainLabel(domain)} (${counts[domain]})`;
+        select.appendChild(opt);
+    });
+
+    if (unthemedCount > 0) {
+        const noneOpt = document.createElement('option');
+        noneOpt.value = NO_DOMAIN_VALUE;
+        noneOpt.innerText = `Sin dominio (${unthemedCount})`;
+        select.appendChild(noneOpt);
+    }
+
+    group.style.display = 'flex';
+    syncDomainSelectorUI();
+}
+
+function changeDomainFilter(domain) {
+    selectedDomain = domain || '';
+    syncDomainSelectorUI();
+
+    const filtered = getFilteredIndices();
+    if (filtered.length > 0 && !filtered.includes(currentIndex)) {
+        currentIndex = filtered[0];
+    }
+
+    if (document.getElementById('results-body').style.display === 'block') {
+        reviewingFromResults = false;
+        document.getElementById('results-body').style.display = 'none';
+        document.getElementById('quiz-body').style.display = 'block';
+        document.getElementById('return-results-btn').style.display = 'none';
+    }
+
+    renderQuestion();
+}
+
 async function loadExam(examFile) {
     try {
         const response = await fetch(examFile, { cache: 'no-store' });
@@ -445,6 +589,7 @@ async function loadExam(examFile) {
 
         const rawData = await response.json();
         questions = normalizeQuestions(rawData);
+        populateDomainFilter();
 
         if (questions.length === 0) {
             document.getElementById('question-text').innerText = `El archivo '${examFile}' no contiene preguntas válidas.`;
@@ -533,7 +678,8 @@ function toggleExamMode() {
     examMode = activating;
 
     // Reiniciar el avance de este examen para empezar limpio.
-    currentIndex = 0;
+    const filtered = getFilteredIndices();
+    currentIndex = filtered.length > 0 ? filtered[0] : 0;
     userAnswers = {};
     flaggedQuestions = [];
     reviewingFromResults = false;
@@ -645,10 +791,21 @@ function renderQuestion() {
         return;
     }
 
+    const filtered = getFilteredIndices();
+    if (filtered.length === 0) return;
+
+    let pos = filtered.indexOf(currentIndex);
+    if (pos === -1) {
+        currentIndex = filtered[0];
+        pos = 0;
+    }
+
     const q = questions[currentIndex];
     document.getElementById('question-text').innerText = q.question;
-    document.getElementById('progress-text').innerText = `Pregunta ${currentIndex + 1} de ${questions.length}`;
-    document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+    document.getElementById('progress-text').innerText = selectedDomain
+        ? `Pregunta ${pos + 1} de ${filtered.length} (P${currentIndex + 1})`
+        : `Pregunta ${currentIndex + 1} de ${questions.length}`;
+    document.getElementById('progress-bar').style.width = `${((pos + 1) / filtered.length) * 100}%`;
 
     const optionsContainer = document.getElementById('options-container');
     optionsContainer.innerHTML = '';
@@ -657,7 +814,7 @@ function renderQuestion() {
     document.getElementById('translation-box').style.display = 'none';
     // Mantener visible el botón "Volver a resultados" mientras se revisa desde la pantalla final.
     document.getElementById('return-results-btn').style.display = reviewingFromResults ? 'inline-block' : 'none';
-    document.getElementById('previous-btn').style.display = currentIndex > 0 ? 'inline-block' : 'none';
+    document.getElementById('previous-btn').style.display = pos > 0 ? 'inline-block' : 'none';
     document.getElementById('submit-btn').style.display = 'inline-block';
     document.getElementById('next-btn').style.display = 'none';
     selectedOption = Array.isArray(q.correct) ? [] : null;
@@ -871,16 +1028,20 @@ function modifyAnswer() {
 }
 
 function nextQuestion() {
-    if (currentIndex >= questions.length - 1) return;
-    currentIndex++;
+    const filtered = getFilteredIndices();
+    const pos = filtered.indexOf(currentIndex);
+    if (pos === -1 || pos >= filtered.length - 1) return;
+    currentIndex = filtered[pos + 1];
     saveProgress();
     renderQuestion();
 }
 
 function previousQuestion() {
-    if (currentIndex === 0) return;
+    const filtered = getFilteredIndices();
+    const pos = filtered.indexOf(currentIndex);
+    if (pos <= 0) return;
 
-    currentIndex--;
+    currentIndex = filtered[pos - 1];
     saveProgress();
     renderQuestion();
 }
@@ -899,9 +1060,11 @@ function toggleFlag() {
 }
 
 function updateQuestionActionButtons() {
+    const filtered = getFilteredIndices();
+    const pos = filtered.indexOf(currentIndex);
     const hasConfirmedAnswer = userAnswers[currentIndex] !== undefined;
     const isFlagged = flaggedQuestions.includes(currentIndex);
-    const isLastQuestion = questions.length > 0 && currentIndex === questions.length - 1;
+    const isLastQuestion = filtered.length > 0 && pos === filtered.length - 1;
     const canAdvance = hasConfirmedAnswer || isFlagged;
 
     // Botón "Marcar para revisar": solo disponible mientras el examen no haya finalizado
@@ -924,10 +1087,11 @@ function updateQuestionActionButtons() {
 
     // Botón "Finalizar": aparece antes de finalizar el examen cuando se llega al final
     // (última pregunta respondida o marcada) o cuando ya están todas las preguntas respondidas.
-    const lastQuestionHandled = questions.length > 0 && (
-        userAnswers[questions.length - 1] !== undefined || flaggedQuestions.includes(questions.length - 1)
+    const lastFilteredIdx = filtered.length > 0 ? filtered[filtered.length - 1] : -1;
+    const lastQuestionHandled = lastFilteredIdx >= 0 && (
+        userAnswers[lastFilteredIdx] !== undefined || flaggedQuestions.includes(lastFilteredIdx)
     );
-    const allAnswered = questions.length > 0 && Object.keys(userAnswers).length >= questions.length;
+    const allAnswered = filtered.length > 0 && filtered.every(idx => userAnswers[idx] !== undefined);
     const showFinish = !examFinished && ((isLastQuestion && canAdvance) || lastQuestionHandled || allAnswered);
     const finishBtn = document.getElementById('finish-btn');
     if (finishBtn) {
@@ -1010,6 +1174,10 @@ function updateFlaggedUI() {
 }
 
 function goToQuestion(index) {
+    if (selectedDomain && !getFilteredIndices().includes(index)) {
+        selectedDomain = '';
+        syncDomainSelectorUI();
+    }
     if (document.getElementById('results-body').style.display === 'block') {
         // Venimos de la pantalla de resultados: entrar en modo revisión
         // para que quede disponible el botón "Volver a resultados".
@@ -1033,10 +1201,14 @@ function renderNavPanel() {
         return;
     }
 
-    const answeredCount = Object.keys(userAnswers).length;
-    navSummary.innerText = `${answeredCount} de ${questions.length} respondidas`;
+    const filtered = getFilteredIndices();
+    const answeredCount = filtered.filter(idx => userAnswers[idx] !== undefined).length;
+    navSummary.innerText = selectedDomain
+        ? `${answeredCount} de ${filtered.length} respondidas (dominio)`
+        : `${answeredCount} de ${questions.length} respondidas`;
 
-    navGrid.innerHTML = questions.map((question, index) => {
+    navGrid.innerHTML = filtered.map((index) => {
+        const question = questions[index];
         const classes = ['nav-item'];
         const isAnswered = userAnswers[index] !== undefined;
 
@@ -1066,7 +1238,8 @@ function resetProgress() {
         localStorage.removeItem(storageKey('answers'));
         localStorage.removeItem(storageKey('flags'));
         localStorage.removeItem(storageKey('exam_finished'));
-        currentIndex = 0;
+        const filtered = getFilteredIndices();
+        currentIndex = filtered.length > 0 ? filtered[0] : 0;
         userAnswers = {};
         flaggedQuestions = [];
         reviewingFromResults = false;
@@ -1119,6 +1292,10 @@ function formatUserSelectionText(question, answer) {
 }
 
 function reviewIncorrectQuestion(index) {
+    if (selectedDomain && !getFilteredIndices().includes(index)) {
+        selectedDomain = '';
+        syncDomainSelectorUI();
+    }
     reviewingFromResults = true;
     document.getElementById('results-body').style.display = 'none';
     document.getElementById('quiz-body').style.display = 'block';
@@ -1159,15 +1336,16 @@ function buildThemeSummaryHtml() {
     if (!stats) return '';
 
     const rows = Object.keys(stats)
-        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+        .sort(compareDomains)
         .map(theme => {
             const s = stats[theme];
             const percent = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
             const safeTheme = theme.replace(/'/g, "\\'");
+            const displayLabel = formatDomainLabel(theme);
             return `
                 <button class="theme-row" onclick="reviewByTheme('${safeTheme}')">
                     <div class="theme-row-head">
-                        <span class="theme-name">${theme}</span>
+                        <span class="theme-name">${displayLabel}</span>
                         <span class="theme-percent">${percent}%</span>
                     </div>
                     <div class="theme-bar"><div class="theme-bar-fill" style="width:${percent}%"></div></div>
@@ -1222,7 +1400,7 @@ function reviewByTheme(theme) {
     const resultsBody = document.getElementById('results-body');
     resultsBody.style.display = 'block';
     resultsBody.innerHTML = `
-        <h2>Categoría: ${theme}</h2>
+        <h2>Categoría: ${formatDomainLabel(theme)}</h2>
         <div class="results-list">${list}</div>
         <button class="btn btn-secondary" onclick="showResults()">⬅️ Volver a resultados</button>
     `;
