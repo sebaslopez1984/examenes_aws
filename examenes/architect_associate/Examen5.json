@@ -8,10 +8,15 @@
       "D. Transit Gateway con enrutamiento multipath de costo igual (ECMP)"
     ],
     "correct": 0,
-    "hint": "Proporciona una conexión privada entre la infraestructura on-premises y AWS a través de un enlace de fibra óptica, evitando el tráfico de Internet.",
+    "hint": "Para conectar tu oficina con AWS mediante un enlace de fibra óptica dedicado que no pase por el internet público, asegurando un rendimiento consistente y el menor jitter, utiliza este servicio.",
     "explanation": "Opción correcta:\n\nAWS Direct Connect - Proporciona una conexión privada entre la infraestructura on-premises y AWS a través de un enlace de fibra óptica, evitando el tráfico de Internet. Esta conexión ofrece mayor ancho de banda y una experiencia de red más estable y predecible en comparación con VPNs basadas en Internet.\n\nOpciones incorrectas:\n\nTransit VPC - Un Transit VPC se usa principalmente para conectar múltiples VPCs y redes remotas, pero no establece una conexión directa dedicada entre una red on-premises y AWS.\n\nAWS Site-to-Site VPN - AWS Site-to-Site VPN atraviesa Internet, lo que introduce latencia e inconsistencias en el rendimiento. No es adecuado para necesidades de alta capacidad y estabilidad en la conexión.\n\nTransit Gateway con enrutamiento multipath de costo igual (ECMP) - AWS Transit Gateway se usa para conectar múltiples VPCs y redes remotas a través de un hub central, pero no proporciona una conexión directa y dedicada a una red on-premises como lo hace Direct Connect.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A company plans to implement a hybrid architecture. They need to create a dedicated connection from their Amazon Virtual Private Cloud (VPC) to their on-premises network.\n\nThe connection must provide high bandwidth throughput and a more consistent network experience than Internet-based solutions.\n\nWhich of the following options can be used to create a private connection between the VPC and the company's on-premises network?",
+    "options_en": [
+      "A. AWS Direct Connect",
+      "B. AWS Site-to-Site VPN",
+      "C. Transit VPC",
+      "D. Transit Gateway with equal-cost multipath routing (ECMP)"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #1"
   },
@@ -24,10 +29,15 @@
       "D. Lanzar una instancia de Amazon EC2 y alojar el sitio web allí."
     ],
     "correct": 1,
-    "hint": "Amazon S3 puede usarse para alojar sitios web estáticos y no puede usarse para contenido dinámico.",
+    "hint": "La forma más barata y con menor mantenimiento de servir un sitio puramente estático (sin lógica de backend de servidor) en la nube es alojarlo de forma serverless en S3.",
     "explanation": "Opción correcta:\n\nCrear un bucket de Amazon S3 y alojar el sitio web allí. - Amazon S3 puede usarse para alojar sitios web estáticos y no puede usarse para contenido dinámico. En este caso, el contenido es puramente estático con código del lado del cliente ejecutándose. Por lo tanto, un sitio web estático en S3 será la solución más rentable para alojar este sitio web.\n\nOpciones incorrectas:\n\nUsar un contenedor Docker para alojar el sitio web en AWS Fargate. - Un sitio web estático en S3 es suficiente para este caso de uso y será más rentable que Fargate.\n\nLanzar una instancia de Amazon EC2 y alojar el sitio web allí. - Esto será más costoso ya que usa instancias EC2.\n\nCrear un Application Load Balancer con un objetivo de AWS Lambda. - Esta también es una solución más costosa e innecesaria para este caso de uso.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A solutions architect needs a solution to host a website that will be used by a development team. The website content will consist of HTML, CSS, client-side JavaScript, and images.\n\nWhich solution is most cost-effective?",
+    "options_en": [
+      "A. Use a Docker container to host the website on AWS Fargate.",
+      "B. Create an Amazon S3 bucket and host the website there.",
+      "C. Create an Application Load Balancer with an AWS Lambda target.",
+      "D. Launch an Amazon EC2 instance and host the website there."
+    ],
     "theme": "Diseñar arquitecturas con precio optimizado",
     "source": "Examen 5 #2"
   },
@@ -42,8 +52,13 @@
     "correct": 1,
     "hint": "Para prevenir la conectividad directa a las instancias EC2 desde internet, puede desplegar sus instancias EC2 en una subred privada y tener el ELB en una subred pública.",
     "explanation": "Opción correcta:\n\nLanzar las instancias EC2 en una subred privada y crear un Application Load Balancer en una subred pública - Para prevenir la conectividad directa a las instancias EC2 desde internet, puede desplegar sus instancias EC2 en una subred privada y tener el ELB en una subred pública. Para configurar esto, debe habilitar una subred pública en el ELB que esté en la misma AZ que la subred privada.\n\nOpciones incorrectas:\n\nLanzar las instancias EC2 en una subred pública y usar AWS WAF para proteger las instancias de ataques basados en internet - Con las instancias EC2 en una subred pública, el acceso directo desde internet es posible. Solo se necesita una mala configuración del grupo de seguridad o una explotación de software y la instancia se vuelve vulnerable a ataques.\n\nLanzar las instancias EC2 en una subred pública y crear un Application Load Balancer en una subred pública - Las instancias EC2 deben lanzarse en una subred privada.\n\nLanzar las instancias EC2 en una subred privada con un NAT gateway y actualizar la tabla de enrutamiento - Esta configuración no permitirá que la aplicación sea accesible desde internet; el objetivo es solo prevenir el acceso directo a las instancias EC2.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An application uses an Amazon RDS database and Amazon EC2 instances in a web tier. The web tier instances must not be directly accessible from the internet to improve security.\n\nHow can a solutions architect meet these requirements?",
+    "options_en": [
+      "A. Launch the EC2 instances in a public subnet and create an Application Load Balancer in a public subnet",
+      "B. Launch the EC2 instances in a private subnet and create an Application Load Balancer in a public subnet",
+      "C. Launch the EC2 instances in a private subnet with a NAT gateway and update the route table",
+      "D. Launch the EC2 instances in a public subnet and use AWS WAF to protect the instances from internet-based attacks"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 5 #3"
   },
@@ -56,10 +71,15 @@
       "D. Crear un registro CNAME que apunte al nombre DNS del balanceador de carga"
     ],
     "correct": 1,
-    "hint": "Route 53 permite la creación de registros alias para mapear directamente el nombre DNS de la zona apex (por ejemplo, blockstellart.com) al nombre DNS del balanceador de carga (elb.amazonaws.com).",
+    "hint": "Para enlazar el dominio raíz (zona apex como blockstellart.com) con un balanceador de carga en Route 53 sin usar CNAME (que está prohibido en la raíz), utiliza un registro especial de enrutamiento.",
     "explanation": "Opción correcta:\n\nCrear un registro A con alias al nombre DNS del balanceador de carga - Route 53 permite la creación de registros alias para mapear directamente el nombre DNS de la zona apex (por ejemplo, blockstellart.com) al nombre DNS del balanceador de carga (elb.amazonaws.com). Los registros alias son recomendados para balanceadores de carga en AWS, ya que Route 53 responde a cada solicitud con una dirección IP específica del balanceador, incluso si estas direcciones cambian por escalamiento o actualizaciones.\n\nOpciones incorrectas:\n\nCrear un registro A que apunte a la dirección IP del balanceador de carga - No se recomienda apuntar un registro A a la dirección IP del balanceador de carga porque estas direcciones pueden cambiar dinámicamente debido a escalamiento o mantenimiento. Usar un alias a su nombre DNS es la mejor práctica.\n\nCrear un registro CNAME que apunte al nombre DNS del balanceador de carga - No es posible crear un registro CNAME para el dominio raíz (zona apex), ya que los registros CNAME solo se pueden usar en subdominios. Si necesitas apuntar la zona apex (blockstellart.com) al balanceador de carga, debes utilizar un registro alias.\n\nCrear un alias para el registro CNAME que apunte al nombre DNS del balanceador de carga - Crear un alias para un registro CNAME no es una opción válida en Route 53. En su lugar, se debe crear un registro A con alias directamente apuntando al nombre DNS del balanceador de carga.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A client is hosting their website on a cluster of web servers that are behind a public Application Load Balancer (AWS ALB). Additionally, the client uses Amazon Route 53 to manage their public DNS.\n\nHow should they configure the DNS zone record to point to the load balancer?",
+    "options_en": [
+      "A. Create an A record pointing to the IP address of the load balancer",
+      "B. Create an A record with an alias to the DNS name of the load balancer",
+      "C. Create an alias for the CNAME record pointing to the DNS name of the load balancer",
+      "D. Create a CNAME record pointing to the DNS name of the load balancer"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 5 #4"
   },
@@ -72,10 +92,15 @@
       "D. La migración de bases de datos heterogéneas no es compatible en AWS. Debes transformar tu base de datos primero a PostgreSQL y luego migrarla a RDS"
     ],
     "correct": 2,
-    "hint": "AWS Schema Conversion Tool (SCT) permite convertir esquemas y código de bases de datos de origen para que sean compatibles con bases de datos de destino de diferente motor, como de Oracle a PostgreSQL.",
+    "hint": "Para convertir esquemas de motores de bases de datos incompatibles (migración heterogénea) utiliza AWS SCT, y para mover la información de forma continua e integrada utiliza AWS DMS.",
     "explanation": "Opción correcta:\n\nPrimero, usar AWS Schema Conversion Tool para convertir el esquema de origen y el código de la aplicación al de la base de datos de destino. Luego, usar AWS Database Migration Service para migrar los datos de la base de datos de origen a la de destino - AWS Schema Conversion Tool (SCT) permite convertir esquemas y código de bases de datos de origen para que sean compatibles con bases de datos de destino de diferente motor, como de Oracle a PostgreSQL. Una vez completada la conversión del esquema y código, AWS Database Migration Service (DMS) se encarga de migrar los datos de manera segura y eficiente sin interrumpir la base de datos de origen.\n\nOpciones incorrectas:\n\nLa migración de bases de datos heterogéneas no es compatible en AWS. Debes transformar tu base de datos primero a PostgreSQL y luego migrarla a RDS - AWS sí admite la migración de bases de datos heterogéneas mediante AWS SCT y AWS DMS, por lo que no es necesario transformar manualmente la base de datos antes de la migración.\n\nUsar Amazon Neptune para convertir el esquema y código fuente para que coincida con el de la base de datos de destino en RDS. Luego, usar AWS Batch para migrar los datos de manera eficiente en un proceso por lotes - Amazon Neptune es una base de datos de grafos y no una herramienta de conversión de esquemas. AWS Batch tampoco es un servicio de migración de bases de datos, por lo que no es una opción adecuada en este escenario.\n\nConfigurar una Launch Template que convierta automáticamente el esquema y código fuente para que coincidan con los de la base de datos de destino. Luego, usar AWS Database Migration Service para migrar los datos de la base de datos de origen a la de destino - Las plantillas de lanzamiento se utilizan principalmente en EC2 para definir configuraciones de instancia y no son una herramienta para la conversión de esquemas ni la migración de bases de datos.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A leading media company has recently adopted a hybrid cloud architecture, requiring them to migrate their application and database servers to AWS.\n\nOne of their applications requires a heterogeneous database migration, where you need to transform your on-premises Oracle database to PostgreSQL on AWS.\n\nThis involves schema conversion and code transformation before data migration begins.\n\nWhich of the following options is the most appropriate approach to migrate the database to AWS?",
+    "options_en": [
+      "A. Configure a Launch Template that automatically converts the schema and source code to match those of the destination database. Then, use AWS Database Migration Service to migrate data from the source database to the destination database",
+      "B. Use Amazon Neptune to convert the schema and source code to match that of the destination database in RDS. Then, use AWS Batch to migrate data efficiently in a batch process",
+      "C. First, use AWS Schema Conversion Tool to convert the source schema and application code to that of the destination database. Then, use AWS Database Migration Service to migrate data from the source database to the destination database",
+      "D. Heterogeneous database migration is not supported in AWS. You must first transform your database to PostgreSQL and then migrate it to RDS"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 5 #5"
   },
@@ -88,10 +113,15 @@
       "D. Usar una alarma personalizada de CloudWatch para monitorear el uso de CPU y notificar al ASG usando Amazon SNS"
     ],
     "correct": 1,
-    "hint": "Este es un caso de uso perfecto para una política de escalado de seguimiento de objetivos.",
+    "hint": "Para mantener un valor constante promedio de métricas del clúster de servidores (como CPU al 40%) de manera dinámica y automática, configura una política de seguimiento de objetivos.",
     "explanation": "Opción correcta:\n\nUsar una política de seguimiento de objetivos que mantenga la utilización promedio agregada de CPU al 40% - Este es un caso de uso perfecto para una política de escalado de seguimiento de objetivos. Con las políticas de escalado de seguimiento de objetivos, selecciona una métrica de escalado y establece un valor objetivo. En este caso, puede establecer el valor objetivo al 40% de utilización promedio agregada de CPU.\n\nOpciones incorrectas:\n\nUsar una alarma personalizada de CloudWatch para monitorear el uso de CPU y notificar al ASG usando Amazon SNS - No necesita crear una alarma personalizada de Amazon CloudWatch ya que el ASG puede escalar usando una política basada en utilización de CPU usando configuración estándar.\n\nUsar una política de escalado por pasos que use el valor PercentChangeInCapacity para ajustar el tamaño del grupo según sea necesario - La política de escalado por pasos hace ajustes de escalado basados en varios factores. El valor PercentChangeInCapacity incrementa o decrementa el tamaño del grupo en un porcentaje especificado. Esto no se relaciona con la utilización de CPU.\n\nUsar una política de escalado simple que lance instancias cuando la CPU promedio alcance el 40% - Una política de escalado simple agregará instancias cuando se alcance el 40% de utilización de CPU, pero no está diseñada para mantener el 40% de utilización de CPU en todo el grupo.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A web application runs on a fleet of Amazon EC2 instances using an Auto Scaling group. It is desired that CPU usage across the fleet remains at 40%.\\n\\nHow should scaling be configured?",
+    "options_en": [
+      "A. Use a simple scaling policy that launches instances when the average CPU reaches 40%",
+      "B. Use a target tracking policy that maintains the aggregate average CPU utilization at 40%",
+      "C. Use a step scaling policy that uses the PercentChangeInCapacity value to adjust the group size as needed",
+      "D. Use a custom CloudWatch alarm to monitor CPU usage and notify the ASG using Amazon SNS"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #6"
   },
@@ -104,10 +134,15 @@
       "D. La cola SQS está configurada con short-polling (sondeo corto)"
     ],
     "correct": 2,
-    "hint": "Amazon SQS elimina automáticamente los mensajes que han estado en la cola por más tiempo que el período de retención configurado.",
+    "hint": "SQS tiene un tiempo máximo por defecto (y máximo absoluto) en el que guarda mensajes en la cola. Si la aplicación tarda 10 días en ejecutarse y la retención por defecto es menor, los mensajes se borrarán automáticamente.",
     "explanation": "Opción correcta:\n\nAmazon SQS ha eliminado automáticamente los mensajes que han permanecido en la cola por más tiempo del período máximo de retención - Amazon SQS elimina automáticamente los mensajes que han estado en la cola por más tiempo que el período de retención configurado. El valor por defecto es de 4 días, lo que significa que si la aplicación se ejecuta cada 10 días, muchos mensajes ya habrán sido eliminados antes de que se intente procesarlos. La solución consiste en aumentar el período de retención de la cola hasta un máximo de 14 días mediante la acción SetQueueAttributes.\n\nOpciones incorrectas:\n\nLa cola SQS está configurada con short-polling (sondeo corto) - El uso de short-polling afecta cómo se obtienen los mensajes cuando se realiza una solicitud, pero no afecta cuánto tiempo permanecen en la cola.\n\nFaltan permisos en SQS - La ausencia de permisos impediría el acceso a todos los mensajes, no solo a algunos. En este caso, el procesamiento parcial sugiere un problema distinto.\n\nLa aplicación de análisis por lotes está configurada para long polling (sondeo largo) - Long polling mejora la eficiencia de las solicitudes de recepción de mensajes, pero no influye en la duración que permanecen los mensajes en la cola.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A digital media company runs a data analysis task on an EC2 instance, which is configured to process messages from an Amazon SQS queue using default values. The application is designed to run every 10 days and process all accumulated messages.\\n\\nHowever, after some runs, it is observed that several messages are not being processed as expected. What is the most likely root cause of this behavior?",
+    "options_en": [
+      "A. The batch analysis application is configured for long polling (long polling)",
+      "B. SQS permissions are missing",
+      "C. Amazon SQS has automatically deleted messages that have remained in the queue longer than the maximum retention period",
+      "D. The SQS queue is configured with short-polling (short polling)"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #7"
   },
@@ -120,10 +155,15 @@
       "D. Amazon Aurora"
     ],
     "correct": 2,
-    "hint": "Amazon Aurora Serverless es una configuración bajo demanda y de escalado automático para Amazon Aurora.",
+    "hint": "Para bases de datos relacionales de uso esporádico o impredecible que necesiten apagarse y encenderse de forma automática para pagar únicamente por segundo de uso real, implementa Aurora Serverless.",
     "explanation": "Opción correcta:\n\nAmazon Aurora Serverless - Amazon Aurora Serverless es una configuración bajo demanda y de escalado automático para Amazon Aurora. La base de datos se inicia, se detiene y escala la capacidad hacia arriba o hacia abajo automáticamente según las necesidades de la aplicación. Esta es una solución de base de datos ideal para aplicaciones usadas con poca frecuencia.\n\nOpciones incorrectas:\n\nAmazon RDS MySQL - Este servicio requiere que una instancia esté en ejecución todo el tiempo, lo cual es más costoso.\n\nAmazon Aurora - Este servicio requiere que una instancia esté en ejecución todo el tiempo, lo cual es más costoso.\n\nInstancia de Amazon EC2 con base de datos MySQL instalada - Este servicio requiere que una instancia esté en ejecución todo el tiempo, lo cual es más costoso.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An application requires a MySQL database that will only be used several times a week for short periods. The database needs to provide automatic instantiation and scaling.\\n\\nWhich database service is most suitable?",
+    "options_en": [
+      "A. Amazon RDS MySQL",
+      "B. Amazon EC2 instance with MySQL database installed",
+      "C. Amazon Aurora Serverless",
+      "D. Amazon Aurora"
+    ],
     "theme": "Diseñar arquitecturas con precio optimizado",
     "source": "Examen 5 #8"
   },
@@ -136,10 +176,15 @@
       "D. Desarrollar una API REST usando Amazon API Gateway. Alojar la aplicación en Amazon Elastic Kubernetes Service (EKS) en una subred privada. Establecer un VPC link privado para que API Gateway acceda de forma segura al clúster de Amazon EKS."
     ],
     "correct": 2,
-    "hint": "El requisito es para una aplicación de chat en tiempo real, lo que hace que el uso de APIs WebSocket sea más adecuado.",
+    "hint": "Para conectar tu API Gateway mediante WebSockets con tus servicios de contenedores privados (EKS) de manera segura sin exponer puertos a internet, utiliza un VPC Link.",
     "explanation": "Opción correcta:\n\nDesarrollar una API WebSocket usando Amazon API Gateway. Alojar la aplicación en Amazon Elastic Kubernetes Service (EKS) en una subred privada. Establecer un VPC link privado para que API Gateway acceda de forma segura al clúster de Amazon EKS. - El requisito es para una aplicación de chat en tiempo real, lo que hace que el uso de APIs WebSocket sea más adecuado. Alojar la aplicación en Amazon EKS dentro de una subred privada permite una gestión segura y escalable de la aplicación. Crear un VPC link proporciona conectividad privada y segura entre API Gateway y el servicio de Amazon EKS alojado dentro de la VPC.\n\nOpciones incorrectas:\n\nDesarrollar una API REST usando Amazon API Gateway. Alojar la aplicación en Amazon Elastic Kubernetes Service (EKS) en una subred privada. Crear un grupo de seguridad que permita a API Gateway acceder al clúster de Amazon EKS. - Las APIs REST no son adecuadas para una aplicación de chat en tiempo real. Además, gestionar el acceso a través de un grupo de seguridad no es el método más seguro para acceder a servicios alojados dentro de subredes privadas en una VPC.\n\nDesarrollar una API REST usando Amazon API Gateway. Alojar la aplicación en Amazon Elastic Kubernetes Service (EKS) en una subred privada. Establecer un VPC link privado para que API Gateway acceda de forma segura al clúster de Amazon EKS. - Esta solución proporciona el entorno de alojamiento seguro y la conectividad privada entre API Gateway y el clúster de Amazon EKS, pero las APIs REST no son adecuadas para aplicaciones en tiempo real como un servicio de chat. Esto se debe a que las APIs REST usan un modelo de solicitud-respuesta que no proporciona la conexión continua necesaria para la comunicación en tiempo real.\n\nDesarrollar una API WebSocket usando Amazon API Gateway. Alojar la aplicación en Amazon Elastic Kubernetes Service (EKS) en una subred privada. Crear un grupo de seguridad que permita a API Gateway acceder al clúster de Amazon EKS. - Esta opción, aunque sugiere correctamente el uso de APIs WebSocket y Amazon EKS, propone el uso de un grupo de seguridad para conectividad. Sin embargo, los grupos de seguridad actúan como un firewall para instancias de Amazon EC2 asociadas, controlando tanto el tráfico entrante como saliente a nivel de instancia, mientras que el acceso a servicios dentro de VPCs se gestiona de forma más segura a través de VPC links.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A company is developing a web-based application that will be used for real-time chat functionality. The application must use WebSocket APIs to maintain a persistent connection with the client. The application's backend services, hosted in containers within private subnets of a VPC, need to be accessed securely.\\n\\nWhich solution will meet these requirements?",
+    "options_en": [
+      "A. Develop a REST API using Amazon API Gateway. Host the application on Amazon Elastic Kubernetes Service (EKS) in a private subnet. Create a security group that allows API Gateway to access the Amazon EKS cluster.",
+      "B. Develop a WebSocket API using Amazon API Gateway. Host the application on Amazon Elastic Kubernetes Service (EKS) in a private subnet. Create a security group that allows API Gateway to access the Amazon EKS cluster.",
+      "C. Develop a WebSocket API using Amazon API Gateway. Host the application on Amazon Elastic Kubernetes Service (EKS) in a private subnet. Establish a private VPC link for API Gateway to securely access the Amazon EKS cluster.",
+      "D. Develop a REST API using Amazon API Gateway. Host the application on Amazon Elastic Kubernetes Service (EKS) in a private subnet. Establish a private VPC link for API Gateway to securely access the Amazon EKS cluster."
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 5 #9"
   },
@@ -152,10 +197,15 @@
       "D. Usar un lifecycle hook en Terminating:Wait y AWS Step Functions para recopilar registros y enviarlos a CloudWatch Logs"
     ],
     "correct": 0,
-    "hint": "El lifecycle hook en Terminating:Wait permite retrasar la terminación y ejecutar acciones como recopilar registros.",
+    "hint": "Para pausar el borrado de una instancia EC2 por parte del Auto Scaling Group con el fin de ejecutar un script o función Lambda que extraiga los registros antes de apagarla, configura un Lifecycle Hook en estado de terminación.",
     "explanation": "Usar un lifecycle hook en Terminating:Wait, una regla de eventos de CloudWatch y una Lambda para enviar registros a CloudWatch Logs antes de la terminación - El lifecycle hook en Terminating:Wait permite retrasar la terminación y ejecutar acciones como recopilar registros. La combinación de eventos de CloudWatch y Lambda automatiza este proceso eficientemente.\n\nOpciones incorrectas:\n\nUsar un lifecycle hook en Pending:Wait, una regla de eventos de CloudWatch y un script de AWS Systems Manager para recopilar y cargar registros en CloudWatch Logs - Pending:Wait es para escalado hacia afuera, no para terminación de instancias.\n\nUsar un lifecycle hook en Terminating:Wait y AWS Step Functions para recopilar registros y enviarlos a CloudWatch Logs - AWS Step Functions no es la mejor opción para recopilar registros de EC2.\n\nUsar un lifecycle hook en Terminating:Wait, eventos de CloudWatch y AWS Systems Manager Run Command para recopilar y cargar registros - AWS Systems Manager Run Command requiere más configuración y esfuerzo comparado con CloudWatch y Lambda.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An e-commerce company uses an Auto Scaling group with EC2 instances behind an ALB. Some instances fail HTTPS health checks and are terminated, losing ephemeral records.\\n\\nHow can an AWS Solutions Architect automatically collect logs before instance termination?",
+    "options_en": [
+      "A. Use a lifecycle hook in Terminating:Wait, a CloudWatch events rule, and a Lambda to send logs to CloudWatch Logs before termination",
+      "B. Use a lifecycle hook in Pending:Wait, a CloudWatch events rule, and an AWS Systems Manager script to collect and upload logs to CloudWatch Logs",
+      "C. Use a lifecycle hook in Terminating:Wait, CloudWatch events, and AWS Systems Manager Run Command to collect and upload logs",
+      "D. Use a lifecycle hook in Terminating:Wait and AWS Step Functions to collect logs and send them to CloudWatch Logs"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #10"
   },
@@ -168,10 +218,15 @@
       "D. Construir las APIs utilizando AWS AppSync y configurar un dominio personalizado directamente desde el servicio. Asociar un certificado SSL emitido por AWS Certificate Manager (ACM) para habilitar el acceso seguro mediante HTTPS"
     ],
     "correct": 3,
-    "hint": "AWS AppSync permite desarrollar APIs GraphQL de forma completamente serverless, con integración directa para dominios personalizados y compatibilidad con HTTPS a través de AWS Certificate Manager (ACM).",
+    "hint": "Para construir y publicar APIs GraphQL de forma completamente serverless, con integración directa de dominios personalizados y certificados SSL de ACM, utiliza AWS AppSync.",
     "explanation": "Opción correcta:\n\nConstruir las APIs utilizando AWS AppSync y configurar un dominio personalizado directamente desde el servicio. Asociar un certificado SSL emitido por AWS Certificate Manager (ACM) para habilitar el acceso seguro mediante HTTPS - AWS AppSync permite desarrollar APIs GraphQL de forma completamente serverless, con integración directa para dominios personalizados y compatibilidad con HTTPS a través de AWS Certificate Manager (ACM). Es ideal para cargas modernas y altamente escalables como una plataforma educativa en línea.\n\nOpciones incorrectas:\n\nImplementar las APIs GraphQL como contenedores en pods de Kubernetes gestionados por AWS Fargate y desplegados a través de Amazon EKS Anywhere sobre AWS Outposts. Utilizar Amazon CloudFront con Origin Shield para exponerlas mediante HTTPS - Aunque Fargate es serverless, Outposts no lo es. Además, Origin Shield no tiene relación directa con la habilitación de HTTPS.\n\nDesplegar las APIs en VMware Cloud sobre AWS y conectar un dominio personalizado usando AWS Directory Service con múltiples controladores de dominio para garantizar la seguridad HTTPS - VMware Cloud en AWS está pensado para entornos basados en vSphere, no para soluciones modernas de APIs GraphQL. Directory Service no es una herramienta apropiada para gestionar HTTPS.\n\nUtilizar AWS Elastic Beanstalk para el despliegue de las APIs y configurar un dominio personalizado con Amazon Route 53. Habilitar DNSSEC para permitir la comunicación segura por HTTPS - Elastic Beanstalk no es un servicio completamente serverless, ya que requiere gestión de instancias EC2. Además, DNSSEC se utiliza para validar respuestas DNS, no para habilitar HTTPS.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An educational startup looks to accelerate development of its GraphQL APIs for a new online course platform. The solution must be completely serverless to minimize monthly operating costs. In addition, the APIs must be available via HTTPS and must use a custom domain to improve user experience.\\n\\nWhich alternative should the solutions architect choose to meet these requirements?",
+    "options_en": [
+      "A. Deploy the APIs on VMware Cloud on AWS and connect a custom domain using AWS Directory Service with multiple domain controllers to ensure HTTPS security",
+      "B. Use AWS Elastic Beanstalk for API deployment and configure a custom domain with Amazon Route 53. Enable DNSSEC to allow secure HTTPS communication",
+      "C. Implement the GraphQL APIs as containers in Kubernetes pods managed by AWS Fargate and deployed through Amazon EKS Anywhere on AWS Outposts. Use Amazon CloudFront with Origin Shield to expose them via HTTPS",
+      "D. Build the APIs using AWS AppSync and configure a custom domain directly from the service. Associate an SSL certificate issued by AWS Certificate Manager (ACM) to enable secure access via HTTPS"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #11"
   },
@@ -184,10 +239,15 @@
       "D. Visibility Timeout (Tiempo de visibilidad)"
     ],
     "correct": 3,
-    "hint": "El \"Visibility Timeout\" (Tiempo de visibilidad) es el período de tiempo durante el cual Amazon SQS evita que otros consumidores reciban y procesen un mensaje una vez que ha sido recuperado de la cola.",
+    "hint": "Para evitar que múltiples nodos consumidores procesen el mismo mensaje de SQS simultáneamente mientras se está ejecutando, configura la propiedad Visibility Timeout de la cola.",
     "explanation": "Opción correcta:\n\nVisibility Timeout (Tiempo de visibilidad) - El \"Visibility Timeout\" (Tiempo de visibilidad) es el período de tiempo durante el cual Amazon SQS evita que otros consumidores reciban y procesen un mensaje una vez que ha sido recuperado de la cola. Cuando un consumidor recibe un mensaje, este sigue existiendo en la cola hasta que el consumidor lo elimine manualmente después de procesarlo. Para evitar que otros consumidores procesen el mismo mensaje simultáneamente, Amazon SQS aplica un \"Visibility Timeout\", asegurando que solo un consumidor lo procese a la vez. El tiempo de visibilidad predeterminado de un mensaje es de 30 segundos, y el máximo es de 12 horas.\n\nOpciones incorrectas:\n\nProcessing Timeout (Tiempo de procesamiento) - \"Processing Timeout\" (Tiempo de procesamiento) no es un término utilizado en SQS. El tiempo de visibilidad es el concepto correcto para evitar que otros consumidores procesen un mensaje mientras está siendo trabajado.\n\nComponent Timeout (Tiempo de componente) - \"Component Timeout\" (Tiempo de componente) no es un concepto de SQS. No hay un mecanismo en SQS denominado \"Component Timeout\" que regule el acceso a los mensajes.\n\nReceiving Timeout (Tiempo de recepción) - \"Receiving Timeout\" (Tiempo de recepción) no es un término válido en Amazon SQS. La recepción de mensajes se maneja a través de métodos como \"long polling\" y \"short polling\", pero no existe un tiempo de espera de recepción específico como parte de la funcionalidad de SQS.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An investment bank has a distributed batch processing application, hosted on an EC2 Spot instance Auto Scaling group with an Amazon SQS queue. You have configured the components to use client-side buffering, so that calls made from the client are buffered before being sent as a batch request to SQS.\\n\\nWhat is the period of time during which the SQS queue prevents other consuming components from receiving and processing a message?",
+    "options_en": [
+      "A. Processing Timeout",
+      "B. Component Timeout",
+      "C. Receiving Timeout",
+      "D. Visibility Timeout"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 5 #12"
   },
@@ -200,10 +260,15 @@
       "D. Usar AWS Storage Gateway con un gateway en una máquina virtual (VM) para tus recursos de cómputo. Configurar File Gateway para almacenar los datos de la aplicación y realizar copias de seguridad"
     ],
     "correct": 1,
-    "hint": "Un dispositivo físico preconfigurado con el software de Storage Gateway, lo que permite una integración sencilla con entornos on-premises sin necesidad de virtualización.",
+    "hint": "Para conectar sitemas físicos que no admiten virtualización local con almacenamiento en la nube mediante protocolos estándar como NFS, adquiere el hardware dedicado (Hardware Appliance) de Storage Gateway en modo File Gateway.",
     "explanation": "Opción correcta:\n\nUsar un AWS Storage Gateway hardware appliance para tus recursos de cómputo. Configurar File Gateway para almacenar los datos de la aplicación y crear un bucket de Amazon S3 para almacenar una copia de seguridad de los datos - Un dispositivo físico preconfigurado con el software de Storage Gateway, lo que permite una integración sencilla con entornos on-premises sin necesidad de virtualización.\n\nPara este escenario, donde la aplicación utiliza NFS, la mejor opción es configurar File Gateway, ya que admite protocolos NFS y SMB para almacenar y recuperar datos en Amazon S3. Además, S3 proporciona durabilidad y permite almacenar copias de seguridad de los datos de la aplicación.\n\nOpciones incorrectas:\n\nUsar AWS Storage Gateway con un gateway en una máquina virtual (VM) para tus recursos de cómputo. Configurar File Gateway para almacenar los datos de la aplicación y realizar copias de seguridad - El escenario especifica que se necesita un hardware appliance on-premises, no una solución basada en una máquina virtual (VM).\n\nUsar un AWS Storage Gateway hardware appliance para tus recursos de cómputo. Configurar Volume Gateway para almacenar los datos de la aplicación y realizar copias de seguridad - Volume Gateway está diseñado para entornos que usan dispositivos iSCSI en lugar de NFS. En este caso, File Gateway es la opción más adecuada.\n\nUsar un AWS Storage Gateway hardware appliance para tus recursos de cómputo. Configurar Volume Gateway para almacenar los datos de la aplicación y crear un bucket de Amazon S3 para almacenar una copia de seguridad de los datos - Al igual que la opción anterior, Volume Gateway no es compatible con NFS. File Gateway es la única opción dentro de AWS Storage Gateway que permite el almacenamiento basado en NFS.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An organization plans to run an application on a dedicated physical server that does not use virtualization.\\n\\nThe application data will be stored in a storage solution that uses the NFS protocol. To prevent data loss, you need to use a durable cloud storage service to store a copy of the data.\\n\\nWhich of the following options is the most appropriate solution to meet this requirement?",
+    "options_en": [
+      "A. Use an AWS Storage Gateway hardware appliance for your compute resources. Configure Volume Gateway to store application data and create an Amazon S3 bucket to store a data backup",
+      "B. Use an AWS Storage Gateway hardware appliance for your compute resources. Configure File Gateway to store application data and create an Amazon S3 bucket to store a data backup",
+      "C. Use an AWS Storage Gateway hardware appliance for your compute resources. Configure Volume Gateway to store application data and perform backups",
+      "D. Use AWS Storage Gateway with a gateway on a virtual machine (VM) for your compute resources. Configure File Gateway to store application data and perform backups"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #13"
   },
@@ -216,10 +281,15 @@
       "D. AWS CloudTrail"
     ],
     "correct": 3,
-    "hint": "AWS CloudTrail proporciona visibilidad sobre la actividad de los usuarios y recursos al registrar las acciones realizadas en la Consola de Administración de AWS y las llamadas a la API.",
+    "hint": "AWS proporciona un servicio para registrar, auditar y monitorear todas las llamadas a las APIs de tus recursos, capturando quién realizó la acción, desde qué IP y a qué hora.",
     "explanation": "Opción correcta:\n\nAWS CloudTrail - AWS CloudTrail proporciona visibilidad sobre la actividad de los usuarios y recursos al registrar las acciones realizadas en la Consola de Administración de AWS y las llamadas a la API. Con CloudTrail, puedes identificar qué usuarios y cuentas realizaron solicitudes a AWS, la dirección IP de origen desde donde se hicieron las llamadas y el momento en que ocurrieron. Esto lo convierte en la mejor opción para auditar y rastrear todas las llamadas a la API de tus recursos en AWS.\n\nOpciones incorrectas:\n\nAmazon API Gateway - Amazon API Gateway no se utiliza para registrar cada llamada a la API de tus recursos en AWS. Su propósito es facilitar a los desarrolladores la creación, publicación, mantenimiento, monitoreo y seguridad de las API a cualquier escala.\n\nAWS X-Ray - AWS X-Ray se usa principalmente para la depuración y análisis del rendimiento de aplicaciones de microservicios mediante el rastreo de solicitudes. A diferencia de CloudTrail, no registra las llamadas a la API realizadas a tus recursos en AWS.\n\nAmazon CloudWatch - Amazon CloudWatch se usa principalmente para el monitoreo de sistemas basado en métricas del servidor. No tiene la capacidad de rastrear llamadas a la API realizadas a tus recursos en AWS.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An application is hosted on an On-Demand EC2 instance and uses the Amazon SDK to communicate with other AWS services, such as S3, DynamoDB, and many more.\\n\\nAs part of an upcoming IT audit, you need to ensure that all API calls to your AWS resources are logged and stored durably.\\n\\nWhich is the most appropriate service to meet this requirement?",
+    "options_en": [
+      "A. Amazon CloudWatch",
+      "B. Amazon API Gateway",
+      "C. AWS X-Ray",
+      "D. AWS CloudTrail"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 5 #14"
   },
@@ -232,10 +302,15 @@
       "D. AWS CodePipeline"
     ],
     "correct": 2,
-    "hint": "Permite administrar de manera remota y segura la configuración de instancias EC2 administradas, sin necesidad de iniciar sesión en cada instancia mediante RDP o SSH.",
+    "hint": "Para ejecutar configuraciones, actualizaciones y comandos de consola de forma masiva y centralizada en tus servidores sin abrir puertos SSH ni RDP, utiliza Run Command de Systems Manager.",
     "explanation": "Opción correcta:\n\nRun Command - Permite administrar de manera remota y segura la configuración de instancias EC2 administradas, sin necesidad de iniciar sesión en cada instancia mediante RDP o SSH. Run Command permite automatizar tareas administrativas comunes y realizar cambios de configuración de manera centralizada y a gran escala. Se puede ejecutar desde la consola de AWS, la CLI, AWS Tools for Windows PowerShell o los SDK de AWS, sin costos adicionales.\n\nOpciones incorrectas:\n\nAWS Config - AWS Config se usa para auditar y evaluar configuraciones de recursos en AWS, pero no permite modificar la configuración de instancias EC2 directamente sin conexión SSH o RDP.\n\nAWS CodePipeline - AWS CodePipeline es un servicio de integración y entrega continua (CI/CD) diseñado para automatizar despliegues de software, pero no proporciona una manera directa de administrar y configurar instancias EC2.\n\nEC2Config - EC2Config es un agente obsoleto que solía permitir la administración de instancias Windows en AWS. Hoy en día, AWS recomienda usar el agente de AWS Systems Manager (SSM Agent) junto con Run Command para estas tareas.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A startup launched a group of On-Demand EC2 instances to host a massively multiplayer online role-playing game (MMORPG). The EC2 instances are configured with Auto Scaling and AWS Systems Manager.\\n\\nWhat can be used to configure the EC2 instances without establishing an RDP or SSH connection to each instance?",
+    "options_en": [
+      "A. AWS Config",
+      "B. EC2Config",
+      "C. Run Command",
+      "D. AWS CodePipeline"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 5 #15"
   },
@@ -248,10 +323,15 @@
       "D. AWS Storage Gateway - File Gateway"
     ],
     "correct": 1,
-    "hint": "Amazon FSx for Windows File Server es la opción ideal, ya que proporciona un sistema de archivos compartido totalmente administrado y basado en Windows, accesible mediante el protocolo SMB.",
+    "hint": "Para compartir un sistema de archivos entre servidores Windows mediante el protocolo SMB de forma nativa e integrada con Active Directory, utiliza FSx for Windows.",
     "explanation": "Opción correcta:\n\nAmazon FSx for Windows File Server - Amazon FSx for Windows File Server es la opción ideal, ya que proporciona un sistema de archivos compartido totalmente administrado y basado en Windows, accesible mediante el protocolo SMB. Ofrece compatibilidad nativa con Microsoft Active Directory y características avanzadas como cuotas por usuario, backups automáticos, restauración granular de archivos y gran rendimiento en throughput e IOPS, ideal para aplicaciones Java que requieren almacenamiento compartido en entornos Windows.\n\nOpciones incorrectas:\n\nAmazon EBS Provisioned IOPS SSD volumes - Amazon EBS está diseñado como almacenamiento en bloque para una sola instancia EC2 y no puede ser compartido entre múltiples instancias, además no se integra con Active Directory.\n\nAWS Storage Gateway - File Gateway - AWS Storage Gateway - File Gateway permite acceso compartido y puede integrarse con Active Directory, pero su rendimiento no se compara con el de Amazon FSx para cargas exigentes.\n\nAmazon Elastic File System - Amazon Elastic File System (EFS) solo funciona con instancias Linux, por lo que no es compatible con una solución basada en Windows, como en este caso.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A technology company is deploying an internal collaboration platform developed in Java, hosted on an EC2 instance with Windows operating system. The solution requires a shared file system that provides high performance in throughput and IOPS, and that also allows integration with Microsoft Active Directory for user and permission management.\\n\\nWhat is the most appropriate service to meet these requirements?",
+    "options_en": [
+      "A. Amazon Elastic File System",
+      "B. Amazon FSx for Windows File Server",
+      "C. Amazon EBS Provisioned IOPS SSD volumes",
+      "D. AWS Storage Gateway - File Gateway"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #16"
   },
@@ -264,10 +344,15 @@
       "D. Cambiar la arquitectura web para acceder a los datos clínicos en tu bucket de S3 a través de una conexión VPN"
     ],
     "correct": 0,
-    "hint": "Permite una conexión privada y segura entre la VPC y los servicios de AWS como Amazon S3 sin necesidad de utilizar direcciones IP públicas, una VPN o una gateway de Internet.",
+    "hint": "Para conectar de forma gratuita recursos de subredes privadas con S3 en la misma región sin pasar por internet ni utilizar NAT, configura un punto de enlace de red del tipo Gateway.",
     "explanation": "Opción correcta:\n\nCambiar la arquitectura web para acceder a los datos clínicos a través de un Gateway VPC Endpoint - Permite una conexión privada y segura entre la VPC y los servicios de AWS como Amazon S3 sin necesidad de utilizar direcciones IP públicas, una VPN o una gateway de Internet. Además, no genera costos adicionales por su uso, lo que lo convierte en la solución más rentable.\n\nOpciones incorrectas:\n\nCambiar la arquitectura web para acceder a los datos clínicos en tu bucket de S3 a través de una conexión VPN - Una conexión VPN no evita que el tráfico de S3 pase por Internet. Para una conectividad segura y eficiente dentro de la red de AWS, se debe usar un VPC Endpoint en lugar de una VPN.\n\nCambiar la arquitectura web para acceder a los datos clínicos en S3 a través de un Interface VPC Endpoint, el cual es impulsado por AWS PrivateLink - Un Interface VPC Endpoint (AWS PrivateLink) permitiría acceder de forma privada a Amazon S3, pero tiene costos asociados por hora y por datos procesados. En este caso, un Gateway VPC Endpoint es una opción más rentable.\n\nCambiar la arquitectura web para acceder a los datos clínicos almacenados en tu bucket de S3 creando un servicio de VPC endpoint personalizado - Un \"VPC endpoint service\" es diferente de un \"VPC endpoint\". Con un VPC endpoint service, la empresa actuaría como proveedor de servicio, lo cual no es necesario en este escenario.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A biomedical research platform is hosted on an EC2 instance that processes confidential clinical data. The EC2 instance is located in a private subnet and all logs are stored in an Amazon S3 bucket.\\n\\nResearchers access clinical data through the Internet using pre-signed URLs generated by the application. The compliance team is concerned that Internet connectivity from Amazon S3 represents a security risk.\\n\\nIn this scenario, what would you do to resolve this vulnerability in the most cost-effective way?",
+    "options_en": [
+      "A. Change the web architecture to access clinical data through a Gateway VPC Endpoint",
+      "B. Change the web architecture to access clinical data in S3 through an Interface VPC Endpoint, which is powered by AWS PrivateLink",
+      "C. Change the web architecture to access clinical data stored in your S3 bucket by creating a custom VPC endpoint service",
+      "D. Change the web architecture to access clinical data in your S3 bucket through a VPN connection"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 5 #17"
   },
@@ -280,10 +365,15 @@
       "D. Crear una Internet Gateway en la subred pública con una entrada de ruta correspondiente que dirija los datos a S3"
     ],
     "correct": 2,
-    "hint": "Permite conectar de manera privada una VPC con servicios de AWS, como S3, sin necesidad de utilizar una Internet Gateway, NAT Gateway, VPN o AWS Direct Connect.",
+    "hint": "Para conectar de forma privada tus recursos de subredes privadas con S3 sin pasar por internet ni utilizar NAT, configura un punto de enlace de red del tipo Gateway o Interface (VPC Endpoint).",
     "explanation": "Opción correcta:\n\nConfigurar un VPC Endpoint junto con una entrada de ruta correspondiente que dirija los datos a S3 - Permite conectar de manera privada una VPC con servicios de AWS, como S3, sin necesidad de utilizar una Internet Gateway, NAT Gateway, VPN o AWS Direct Connect. Al usar un VPC Endpoint para S3, el tráfico de la VPC a S3 se mantiene dentro de la red privada de AWS, lo que protege los datos en tránsito y evita que pasen por Internet público.\n\nOpciones incorrectas:\n\nCrear una Internet Gateway en la subred pública con una entrada de ruta correspondiente que dirija los datos a S3 - Una Internet Gateway permite que instancias en una subred pública accedan a Internet. Sin embargo, en este caso, los datos deben permanecer dentro de la red privada de AWS y no viajar a través de Internet.\n\nConfigurar una Transit Gateway junto con una entrada de ruta correspondiente que dirija los datos a S3 - Una Transit Gateway se usa para interconectar múltiples VPCs o redes locales a través de un hub central, pero no permite conectar directamente una VPC con S3 de manera privada.\n\nProvisionar una NAT Gateway en la subred privada con una entrada de ruta correspondiente que dirija los datos a S3 - Una NAT Gateway permite que instancias en una subred privada accedan a Internet, pero no proporciona una conexión privada entre la VPC y S3. Los datos seguirían pasando por Internet en lugar de mantenerse dentro de la red de AWS.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A local bank has an internal application that handles sensitive financial data within a private subnet. After data is processed by EC2 worker instances, it must be sent to S3 for further processing by other services.\\n\\nHow should you design this solution so that the data does not traverse the public Internet?",
+    "options_en": [
+      "A. Configure a Transit Gateway along with a corresponding route entry that directs data to S3",
+      "B. Provision a NAT Gateway in the private subnet with a corresponding route entry that directs data to S3",
+      "C. Configure a VPC Endpoint along with a corresponding route entry that directs data to S3",
+      "D. Create an Internet Gateway in the public subnet with a corresponding route entry that directs data to S3"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 5 #18"
   },
@@ -296,10 +386,15 @@
       "D. Amazon Neptune"
     ],
     "correct": 1,
-    "hint": "Amazon DynamoDB es la solución más adecuada, ya que es un servicio de base de datos NoSQL totalmente administrado, que escala automáticamente en función del tráfico y del volumen de datos.",
+    "hint": "El servicio serverless NoSQL clave-valor de AWS diseñado para escalar de forma masiva con rendimiento consistente de un solo dígito de milisegundo.",
     "explanation": "Opción correcta:\n\nDynamoDB - Amazon DynamoDB es la solución más adecuada, ya que es un servicio de base de datos NoSQL totalmente administrado, que escala automáticamente en función del tráfico y del volumen de datos.\n\nPermite almacenar datos en formatos de clave-valor y documentos, sin necesidad de administrar servidores ni preocuparse por la capacidad de almacenamiento.\nOfrece alta disponibilidad, replicación entre regiones y baja latencia, lo que lo hace ideal para startups con recursos limitados.\nOpciones incorrectas:\n\nAmazon DocumentDB - Amazon DocumentDB es un servicio de base de datos de documentos compatible con MongoDB, pero requiere gestión de instancias y no escala automáticamente al mismo nivel que DynamoDB.\n\nAmazon Aurora - Amazon Aurora es un motor relacional compatible con MySQL y PostgreSQL, por lo tanto no cumple con el requisito de ser una base de datos NoSQL.\n\nAmazon Neptune - Amazon Neptune es una base de datos orientada a grafos, más adecuada para escenarios como redes sociales o análisis de relaciones, pero no para un modelo general de NoSQL con alta escalabilidad.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "In a fintech startup, you have been assigned to design a new web platform that requires a NoSQL database capable of automatic scaling and unlimited storage for a critical table. The development team is small and does not have specialized staff to manage database infrastructure.\\n\\nWhich AWS service should you choose to meet these requirements efficiently and with high availability?",
+    "options_en": [
+      "A. Amazon DocumentDB",
+      "B. DynamoDB",
+      "C. Amazon Aurora",
+      "D. Amazon Neptune"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 5 #19"
   },
@@ -316,10 +411,16 @@
       0,
       3
     ],
-    "hint": "Cuando se crea una instantánea de un volumen EBS cifrado, la instantánea también se cifra automáticamente utilizando la misma clave de cifrado del volumen de origen.",
+    "hint": "Cuando encriptas un volumen de EBS, el cifrado protege los datos en reposo, en tránsito hacia la instancia y también las copias instantáneas (snapshots) generadas a partir de él.",
     "explanation": "Opciones correctas:\n\nLas instantáneas se cifran automáticamente - Cuando se crea una instantánea de un volumen EBS cifrado, la instantánea también se cifra automáticamente utilizando la misma clave de cifrado del volumen de origen. Esto garantiza la seguridad de los datos almacenados en la instantánea.\n\nTodos los datos que se mueven entre el volumen y la instancia están cifrados - Amazon EBS cifra no solo los datos en reposo dentro del volumen, sino también todos los datos en tránsito entre la instancia EC2 y el volumen EBS adjunto. Esto protege la información tanto en almacenamiento como en transmisión.\n\nOpciones incorrectas:\n\nSolo los datos dentro del volumen están cifrados y no todos los datos que se mueven entre el volumen y la instancia - El cifrado de EBS protege tanto los datos en reposo dentro del volumen como los datos en tránsito entre el volumen y la instancia EC2.\n\nLas instantáneas no se cifran automáticamente - Las instantáneas de volúmenes EBS cifrados se cifran automáticamente utilizando la misma clave de cifrado del volumen de origen.\n\nLos volúmenes creados a partir de una instantánea cifrada no están cifrados - Los volúmenes creados a partir de instantáneas cifradas también están cifrados automáticamente. Se usa la misma clave de cifrado que se utilizó para la instantánea de origen.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An application is hosted on an EC2 instance with multiple attached EBS volumes and uses Amazon Neptune as a database. To improve data security, all EBS volumes attached to the instance were encrypted to protect confidential information stored on them.\\n\\nWhich of the following statements are true about encrypted Amazon Elastic Block Store (EBS) volumes? (Select TWO)",
+    "options_en": [
+      "A. All data moving between the volume and the instance is encrypted",
+      "B. Volumes created from an encrypted snapshot are not encrypted",
+      "C. Only data within the volume is encrypted and not all data moving between the volume and the instance",
+      "D. Snapshots are automatically encrypted",
+      "E. Snapshots are not automatically encrypted"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 5 #20"
   },
@@ -332,10 +433,15 @@
       "D. Usar ECS como el servicio de gestión de contenedores y configurar instancias bajo demanda de EC2 para procesar tanto trabajos por lotes críticos como no esenciales"
     ],
     "correct": 0,
-    "hint": "La opción más rentable es utilizar Amazon ECS para la gestión de contenedores y una combinación de instancias Reservadas y Spot de EC2.",
+    "hint": "Para optimizar costos, garantiza capacidad ininterrumpida para las cargas críticas con reservas de capacidad, y utiliza instancias con grandes descuentos pero interrumpibles para las tareas secundarias.",
     "explanation": "Opción correcta:\n\nUsar ECS como el servicio de gestión de contenedores y configurar una combinación de instancias reservadas y Spot de EC2 para procesar trabajos por lotes críticos y no esenciales respectivamente - La opción más rentable es utilizar Amazon ECS para la gestión de contenedores y una combinación de instancias Reservadas y Spot de EC2. Las instancias reservadas aseguran capacidad para trabajos críticos, mientras que las instancias Spot permiten reducir costos al procesar trabajos no esenciales, ya que pueden ser terminadas por AWS en cualquier momento sin afectar las cargas de trabajo críticas.\n\nOpciones incorrectas:\n\nUsar ECS como el servicio de gestión de contenedores y configurar instancias Spot de EC2 para procesar tanto trabajos por lotes críticos como no esenciales - Usar solo instancias Spot puede ser la opción más barata, pero no es adecuado para cargas de trabajo críticas.\n\nLas instancias Spot pueden ser terminadas por AWS en cualquier momento, lo que afectaría la continuidad de los procesos importantes.\n\nUsar ECS como el servicio de gestión de contenedores y configurar instancias bajo demanda de EC2 para procesar tanto trabajos por lotes críticos como no esenciales - Usar solo instancias bajo demanda no es la opción más rentable.\n\nLas instancias bajo demanda tienen costos más altos que las Spot, y los trabajos no esenciales podrían manejarse con Spot en lugar de bajo demanda.\n\nUsar ECS como el servicio de gestión de contenedores y configurar instancias reservadas de EC2 para procesar tanto trabajos por lotes críticos como no esenciales - Usar únicamente instancias reservadas es innecesariamente costoso.\n\nLos trabajos no esenciales pueden ejecutarse en instancias Spot, reduciendo costos en comparación con las instancias reservadas.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A Docker-based application is deployed on Amazon ECS with EC2 launch type. The application processes both critical data and non-essential batch jobs.\\n\\nWhich of the following options is the most cost-effective to implement this architecture?",
+    "options_en": [
+      "A. Use ECS as the container management service and configure a combination of EC2 Reserved and Spot instances to process critical and non-essential batch jobs respectively",
+      "B. Use ECS as the container management service and configure EC2 Reserved instances to process both critical and non-essential batch jobs",
+      "C. Use ECS as the container management service and configure EC2 Spot instances to process both critical and non-essential batch jobs",
+      "D. Use ECS as the container management service and configure EC2 On-Demand instances to process both critical and non-essential batch jobs"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 5 #21"
   },

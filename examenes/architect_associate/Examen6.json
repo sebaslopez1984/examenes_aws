@@ -8,10 +8,15 @@
       "D. Amazon Route 53"
     ],
     "correct": 1,
-    "hint": "Amazon CloudFront puede usarse para transmitir video a usuarios en todo el mundo usando una amplia variedad de protocolos que están superpuestos sobre HTTP.",
+    "hint": "Para acelerar la distribución global y el almacenamiento en caché de contenido multimedia y transmisiones de video en vivo o bajo demanda hacia ubicaciones de borde cercanas al usuario final, utiliza esta red de entrega de contenido (CDN).",
     "explanation": "Opción correcta:\n\nAmazon CloudFront - Amazon CloudFront puede usarse para transmitir video a usuarios en todo el mundo usando una amplia variedad de protocolos que están superpuestos sobre HTTP. Esto puede incluir tanto video bajo demanda como video de transmisión en tiempo real.\n\nOpciones incorrectas:\n\nAmazon Route 53 - Aún necesitas una solución para acercar el contenido a los usuarios.\n\nAmazon S3 Transfer Acceleration - Esto se usa para acelerar las cargas de datos a buckets de Amazon S3.\n\nAWS Global Accelerator - Esta sería una forma costosa de acercar el contenido a los usuarios en comparación con usar CloudFront. Como este es un caso de uso para CloudFront y hay tantas ubicaciones edge, es la mejor opción.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A solutions architect is optimizing a website for live streaming and video on demand. The website's users are located around the world and the solutions architect needs to optimize performance for both live streaming and on-demand streaming.\n\nWhich service should the solutions architect choose?",
+    "options_en": [
+      "A. AWS Global Accelerator",
+      "B. Amazon CloudFront",
+      "C. Amazon S3 Transfer Acceleration",
+      "D. Amazon Route 53"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #1"
   },
@@ -24,10 +29,15 @@
       "D. Usar Amazon SageMaker para construir, entrenar y desplegar modelos ML, y usar Amazon QuickSight para visualización de datos."
     ],
     "correct": 3,
-    "hint": "Amazon SageMaker es un servicio completamente administrado que proporciona a cada desarrollador y científico de datos la capacidad de construir, entrenar y desplegar modelos de aprendizaje automático rápidamente.",
+    "hint": "AWS proporciona un servicio completamente administrado para construir, entrenar y desplegar modelos de machine learning (SageMaker), el cual puede integrarse directamente con su herramienta de inteligencia de negocios de visualización (QuickSight).",
     "explanation": "Opción correcta:\n\nUsar Amazon SageMaker para construir, entrenar y desplegar modelos ML, y usar Amazon QuickSight para visualización de datos. - Amazon SageMaker es un servicio completamente administrado que proporciona a cada desarrollador y científico de datos la capacidad de construir, entrenar y desplegar modelos de aprendizaje automático rápidamente. Puede conectarse directamente con fuentes de datos y tiene algoritmos incorporados para facilitar el proceso de ML.\n\nAmazon QuickSight es una herramienta de inteligencia empresarial que puede usarse para crear paneles para visualización de datos. Esta combinación se ajusta perfectamente al requisito.\n\nOpciones incorrectas:\n\nUsar una Amazon Machine Image (AMI) de ML preconstruida del AWS Marketplace para construir y entrenar modelos y usar AWS Athena para visualización de datos. - Las AMI de ML del AWS Marketplace pueden usarse para crear y entrenar modelos, pero esto requerirá esfuerzo operativo manual en términos de configuración y gestión de las instancias. Athena es un servicio de consulta y no proporciona capacidades de visualización de datos que una herramienta de inteligencia empresarial como QuickSight proporciona.\n\nUsar Amazon Comprehend para analizar los datos de transacciones y Amazon Elasticsearch para visualización. - Amazon Comprehend se usa principalmente para procesamiento de lenguaje natural (NLP), que no es adecuado para detectar transacciones fraudulentas. Elasticsearch es un motor de búsqueda y análisis y podría no ser la mejor herramienta para el caso de uso descrito aquí.\n\nUsar AWS Glue para realizar trabajos ETL en los datos de transacciones y usar Amazon Forecast para análisis predictivo. - AWS Glue se usa principalmente para trabajos ETL: limpiar, preparar y mover datos. Amazon Forecast es un servicio completamente administrado para pronóstico de series temporales, que podría no ser una solución completa para detectar transacciones fraudulentas.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A financial institution wants to use machine learning (ML) algorithms to detect potentially fraudulent transactions. They need to build ML models based on their vast financial transaction data and integrate these models into their business intelligence system for real-time decision-making. The solution should require minimal operational overhead.\n\nWhich solution will best meet these requirements?",
+    "options_en": [
+      "A. Use a prebuilt ML Amazon Machine Image (AMI) from the AWS Marketplace to build and train models and use AWS Athena for data visualization.",
+      "B. Use Amazon Comprehend to analyze transaction data and Amazon OpenSearch for visualization.",
+      "C. Use AWS Glue to perform ETL jobs on transaction data and use Amazon Forecast for predictive analysis.",
+      "D. Use Amazon SageMaker to build, train, and deploy ML models, and use Amazon QuickSight for data visualization."
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #2"
   },
@@ -40,10 +50,15 @@
       "D. Habilitar una réplica de lectura cifrada en RDS para MySQL. Promover la réplica de lectura cifrada a primaria. Eliminar la instancia de base de datos original"
     ],
     "correct": 1,
-    "hint": "Amazon RDS usa instantáneas para respaldo.",
+    "hint": "Recuerda que no puedes cifrar una instancia de RDS existente de forma directa. Debes tomar una instantánea (snapshot) de la base de datos, realizar una copia cifrada de esa instantánea y luego restaurar la base de datos a partir de ella.",
     "explanation": "Opción correcta:\n\nCrear una instantánea de la base de datos. Copiarla a una instantánea cifrada. Restaurar la base de datos desde la instantánea cifrada - Amazon RDS usa instantáneas para respaldo. Las instantáneas se cifran cuando se crean solo si la base de datos está cifrada y solo puedes seleccionar cifrado para la base de datos cuando la creas por primera vez. En este caso, la base de datos, y por lo tanto las instantáneas, están sin cifrar.\n\nSin embargo, puedes crear una copia cifrada de una instantánea. Puedes restaurar usando esa instantánea, lo que crea una nueva instancia de DB que tiene el cifrado habilitado. A partir de ese momento, el cifrado estará habilitado para todas las instantáneas.\n\nOpciones incorrectas:\n\nHabilitar una réplica de lectura cifrada en RDS para MySQL. Promover la réplica de lectura cifrada a primaria. Eliminar la instancia de base de datos original - No puedes crear una réplica de lectura cifrada desde un maestro sin cifrar.\n\nHabilitar cifrado predeterminado para el bucket de Amazon S3 donde se almacenan los respaldos - No tienes acceso al bucket S3 en el que se almacenan las instantáneas.\n\nModificar la sección de respaldo de la configuración de la base de datos para activar la casilla Habilitar cifrado - No puedes agregar cifrado para una base de datos existente.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A company operates a production web application that uses an Amazon RDS MySQL database. The database has unencrypted automated daily backups. To increase data security, it has been recommended that encryption be enabled for backups. Unencrypted backups will be destroyed after the first encrypted backup is completed.\n\nWhat should be done to enable encryption for future backups?",
+    "options_en": [
+      "A. Modify the backup section of the database configuration to check the Enable encryption box",
+      "B. Create a database snapshot. Copy it to an encrypted snapshot. Restore the database from the encrypted snapshot",
+      "C. Enable default encryption for the Amazon S3 bucket where backups are stored",
+      "D. Enable an encrypted read replica in RDS for MySQL. Promote the encrypted read replica to primary. Delete the original database instance"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #3"
   },
@@ -56,10 +71,15 @@
       "D. Configurar Amazon RDS con autenticación IAM para la base de datos y habilitar el acceso mediante tokens generados por las instancias EC2"
     ],
     "correct": 3,
-    "hint": "Al aplicar esta configuración las aplicaciones pueden conectarse a Amazon RDS sin necesidad de almacenar contraseñas.",
+    "hint": "Para habilitar la autenticación de base de datos sin contraseñas estáticas, utiliza los perfiles de instancia EC2 mediante tokens temporales firmados por IAM, lo que fuerza automáticamente el uso de conexiones SSL cifradas.",
     "explanation": "Opción correcta:\n\nConfigurar Amazon RDS con autenticación IAM para la base de datos y habilitar el acceso mediante tokens generados por las instancias EC2 - Al aplicar esta configuración las aplicaciones pueden conectarse a Amazon RDS sin necesidad de almacenar contraseñas. En su lugar, se utilizan tokens firmados temporalmente por AWS IAM, lo que mejora la seguridad y facilita la gestión centralizada de credenciales. Además, esta autenticación se realiza sobre una conexión cifrada con SSL, cumpliendo con ambos requisitos del escenario: comunicación segura y acceso sin contraseñas.\n\nOpciones incorrectas:\n\nHabilitar el cifrado en reposo al lanzar la instancia RDS para proteger los datos confidenciales - No se garantiza el cifrado del tráfico de red ni elimina el uso de contraseñas para autenticación.\n\nCrear una instancia de Amazon Aurora con Backtrack habilitado para poder restaurar estados anteriores en caso de errores - Es útil para recuperación ante errores, pero no proporciona funciones específicas para cifrado de red ni autenticación basada en IAM.\n\nConectarse a la base de datos usando el parámetro --ssl-ca desde el cliente MySQL para garantizar cifrado SSL - Se asegura la conexión con SSL, pero aún requiere el uso de una contraseña. No satisface el requerimiento de autenticación sin contraseñas utilizando roles de IAM.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A government organization is migrating a critical web application from its on-premises data center to the AWS cloud. This application connects to a MySQL database that will be replaced by an Amazon RDS instance as part of the migration. To comply with institutional security guidelines, the architecture team must ensure that all network connections to the database are encrypted with SSL and that access is managed without passwords, using credentials based on EC2 instance profiles.\n\nWhich action should be implemented to satisfy both security requirements: traffic encryption and passwordless authentication?",
+    "options_en": [
+      "A. Connect to the database using the --ssl-ca parameter from the MySQL client to ensure SSL encryption",
+      "B. Create an Amazon Aurora instance with Backtrack enabled to be able to restore previous states in case of errors",
+      "C. Enable encryption at rest when launching the RDS instance to protect sensitive data",
+      "D. Configure Amazon RDS with IAM database authentication and enable access using tokens generated by EC2 instances"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #4"
   },
@@ -72,10 +92,15 @@
       "D. La función Lambda ha alcanzado el límite de concurrencia configurado, lo que interrumpe ejecuciones ya iniciadas"
     ],
     "correct": 1,
-    "hint": "AWS Lambda impone un tiempo máximo de ejecución de 900 segundos (15 minutos).",
+    "hint": "AWS Lambda impone un límite de tiempo de ejecución estricto de 900 segundos (15 minutos) por invocación. Si tu proceso toma más tiempo de forma intermitente, será finalizado abruptamente.",
     "explanation": "Opción correcta:\n\nLas funciones Lambda superan el límite máximo de ejecución de 15 minutos, lo que provoca que se terminen automáticamente - AWS Lambda impone un tiempo máximo de ejecución de 900 segundos (15 minutos). Si una función supera este tiempo, se interrumpe automáticamente, lo que puede generar pérdidas de procesamiento en tareas críticas como análisis financiero. En este caso, si algunas ejecuciones alcanzan ese límite, se finalizarán abruptamente.\n\nOpciones incorrectas:\n\nLa función Lambda ha alcanzado el límite de concurrencia configurado, lo que interrumpe ejecuciones ya iniciadas - Afecta la cantidad de ejecuciones simultáneas, pero no interrumpe funciones que ya están ejecutándose.\n\nLas invocaciones han fallado por errores ServiceException internos del servicio AWS Lambda - Representa un error interno de AWS, pero no es común ni específico como para explicar interrupciones periódicas a lo largo del día.\n\nLa lógica de negocio en la función Lambda está generando llamadas recursivas que sobrepasan el límite de ejecución - Podría impactar el tiempo de ejecución, pero el hecho de que las funciones se interrumpan justo cerca de los 15 minutos sugiere que el límite de tiempo de Lambda es el factor determinante.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A fintech company has implemented a serverless solution based on AWS Lambda to run complex calculations related to financial transactions and bank reconciliations. These Lambda functions are invoked several times a day and each execution usually takes between 12 and 15 minutes.\n\nRecently, the monitoring team detected that some invocations of the function are failing intermittently, generating inconsistencies in financial reports and partial processing losses.\n\nWhat is the most likely cause of these unexpected terminations?",
+    "options_en": [
+      "A. The business logic in the Lambda function is generating recursive calls that exceed the execution limit",
+      "B. Lambda functions exceed the maximum execution limit of 15 minutes, causing them to terminate automatically",
+      "C. Invocations have failed due to internal ServiceException errors of the AWS Lambda service",
+      "D. The Lambda function has reached the configured concurrency limit, which interrupts executions already started"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 6 #5"
   },
@@ -92,10 +117,16 @@
       2,
       4
     ],
-    "hint": "AWS Organizations con facturación consolidada permite agrupar múltiples cuentas de AWS bajo una jerarquía corporativa, asignando una cuenta principal que centraliza el monitoreo y control de costos.",
+    "hint": "Para administrar de manera jerárquica y centralizada múltiples cuentas de AWS con aislamiento de recursos y facturación unificada, utiliza AWS Organizations y habilita roles de acceso entre cuentas (cross-account).",
     "explanation": "Opciones correctas:\n\nEstablecer una organización con AWS Organizations y habilitar la facturación consolidada para vincular las cuentas de cada unidad de negocio a una cuenta principal corporativa - AWS Organizations con facturación consolidada permite agrupar múltiples cuentas de AWS bajo una jerarquía corporativa, asignando una cuenta principal que centraliza el monitoreo y control de costos. Cada unidad de negocio puede mantener su propia cuenta con control total de sus recursos, facilitando la autonomía operativa y el aislamiento necesario para cumplir regulaciones.\n\nConfigurar roles IAM con confianza entre cuentas para permitir que los administradores del área corporativa accedan a las cuentas regionales de forma segura y controlada - Los roles de IAM con acceso entre cuentas permiten a los administradores del equipo central de TI realizar auditorías, implementar políticas de seguridad y apoyar en la operación sin comprometer la independencia de cada cuenta secundaria. Esto es clave para mantener la gobernanza sin limitar la flexibilidad de las unidades descentralizadas.\n\nOpciones incorrectas:\n\nAsignar zonas de disponibilidad específicas a cada unidad de negocio dentro de una única cuenta compartida y emplear AWS Global Accelerator para optimizar el acceso entre ellas - Al asignar zonas de disponibilidad específicas no proporciona separación administrativa ni control individual de costos por división. Además, AWS Global Accelerator está orientado a optimizar el tráfico global de red y no a gestionar recursos organizativos.\n\nCrear VPCs individuales para cada unidad dentro de una única cuenta, interconectadas mediante AWS Transit Gateway y túneles VPN con ECMP - Aunque crear VPCs separadas puede ayudar con la segmentación de red, si se hace dentro de una sola cuenta, no se obtiene el aislamiento necesario en términos de facturación, permisos o cumplimiento normativo. Además, AWS Transit Gateway es una solución para interconexión de red, no para la organización de la gobernanza corporativa.\n\nUtilizar AWS Trusted Advisor junto con el editor de etiquetas de Resource Groups para organizar y auditar recursos entre distintas divisiones - Si bien Trusted Advisor y Tag Editor son herramientas útiles para la optimización y gestión de recursos, no están diseñadas para implementar un modelo organizativo con múltiples cuentas independientes ni para asegurar una gobernanza estructurada en toda la organización.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A multinational financial corporation is looking to implement a solution on AWS that allows it to maintain centralized cost management and security policies, while providing each regional business unit with the ability to autonomously manage its own cloud resources. Each unit needs to operate in isolation to comply with local regulations, but without losing traceability and governance by the corporate IT team.\n\nWhich of the following strategies will allow the company to achieve that balance between central control and operational autonomy? (Select TWO)",
+    "options_en": [
+      "A. Use AWS Trusted Advisor along with the Resource Groups tag editor to organize and audit resources across different divisions",
+      "B. Create individual VPCs for each unit within a single account, interconnected via AWS Transit Gateway and VPN tunnels with ECMP",
+      "C. Establish an organization with AWS Organizations and enable consolidated billing to link each business unit's accounts to a primary corporate account",
+      "D. Assign specific availability zones to each business unit within a single shared account and use AWS Global Accelerator to optimize access between them",
+      "E. Configure IAM roles with cross-account trust to allow corporate administrators to securely and controlledly access regional accounts"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #6"
   },
@@ -108,10 +139,15 @@
       "D. Habilitar AWS CloudTrail con la validación de integridad de logs"
     ],
     "correct": 1,
-    "hint": "Permite recopilar automáticamente los archivos de registro desde el sistema operativo o aplicaciones que se ejecutan en instancias EC2.",
+    "hint": "Para enviar de manera automática archivos de registro de texto generados por el sistema operativo o aplicaciones en EC2 hacia CloudWatch Logs, debes instalar un agente de recolección de registros en el servidor.",
     "explanation": "Opción correcta:\n\nInstalar y configurar el agente de CloudWatch Logs en la instancia EC2 - Permite recopilar automáticamente los archivos de registro desde el sistema operativo o aplicaciones que se ejecutan en instancias EC2. Una vez configurado, el agente envía los datos directamente a Amazon CloudWatch Logs, facilitando la visualización, almacenamiento y análisis centralizado de logs en tiempo real.\n\nOpciones incorrectas:\n\nHabilitar AWS CloudTrail con la validación de integridad de logs - Registra llamadas a la API de AWS, no recopila archivos de registro desde EC2. Además, la validación de integridad solo aplica a los eventos registrados por CloudTrail.\n\nUsar la biblioteca CloudTrail Processing Library para procesar los registros - Está diseñada para analizar logs de CloudTrail, no para enviar registros del sistema o de aplicaciones desde una instancia EC2.\n\nImplementar AWS Transfer for SFTP para subir archivos de logs manualmente a S3 - Se utiliza para transferir archivos a S3, pero no ofrece integración automática con CloudWatch ni sirve como agente de monitoreo continuo.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A technology organization has decided to deploy a network monitoring system on AWS to record traffic behavior and audit system events in real time. For this, a solutions architect launched a dedicated EC2 instance running network monitoring tools like Suricata and Wireshark. The company wants to centralize the logs generated by these tools for later analysis, using Amazon CloudWatch as a log storage and visualization platform.\n\nWhich is the most appropriate option to automate the collection and sending of log files from the EC2 instance to CloudWatch Logs?",
+    "options_en": [
+      "A. Use the CloudTrail Processing Library to process logs",
+      "B. Install and configure the CloudWatch Logs agent on the EC2 instance",
+      "C. Implement AWS Transfer for SFTP to upload log files manually to S3",
+      "D. Enable AWS CloudTrail with log integrity validation"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 6 #7"
   },
@@ -124,10 +160,15 @@
       "D. Aplicar reglas basadas en la ruta (path-based routing) dentro del Application Load Balancer para reenviar solicitudes a grupos de destino diferentes según el patrón de URL"
     ],
     "correct": 3,
-    "hint": "Admite enrutamiento basado en el contenido de las solicitudes, incluyendo el path de la URL.",
+    "hint": "Para desviar el tráfico de forma inteligente hacia diferentes grupos de destino en función de la estructura o el texto de la ruta de la URL (/api/android o /api/ios), utiliza las reglas basadas en la ruta (path-based) del ALB.",
     "explanation": "Opción correcta:\n\nAplicar reglas basadas en la ruta (path-based routing) dentro del Application Load Balancer para reenviar solicitudes a grupos de destino diferentes según el patrón de URL - Admite enrutamiento basado en el contenido de las solicitudes, incluyendo el path de la URL. En este caso, se pueden crear reglas específicas en los listeners del ALB que reenvíen las solicitudes que coincidan con /api/android al grupo de destino 'Android-Target-Group' y las que coincidan con /api/ios al 'iOS-Target-Group'. Esta es la solución ideal para escenarios en los que se desea dirigir el tráfico según rutas específicas.\n\nOpciones incorrectas:\n\nConfigurar condiciones basadas en el host para enrutar las solicitudes según el dominio en el encabezado 'Host', lo que permite asignar diferentes grupos de destino en función del dominio - El enrutamiento basado en host se basa en el encabezado Host de la solicitud HTTP, generalmente el dominio (por ejemplo, api.android.ejemplo.com). En este caso se requiere una distinción basada en la ruta, no en el dominio.\n\nSustituir el Application Load Balancer por un Gateway Load Balancer y usar reglas basadas en la ruta de la URL para reenviar las solicitudes a diferentes grupos de destino - Gateway Load Balancer no ofrece enrutamiento basado en contenido como rutas o encabezados HTTP. Está diseñado para funcionar con dispositivos virtuales como firewalls, no para servir como balanceador HTTP tradicional.\n\nMigrar a un Network Load Balancer y establecer reglas de enrutamiento basadas en el encabezado 'Host' para dirigir el tráfico a los grupos de destino según la URL - Network Load Balancer opera a nivel de red (capa 4) y no admite reglas basadas en rutas o encabezados HTTP, por lo que no puede utilizarse para este tipo de enrutamiento granular.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An international fast food franchise operates its online ordering system through AWS. The current architecture includes an Auto Scaling group with EC2 instances deployed across several Availability Zones, behind an Application Load Balancer (ALB) that distributes incoming traffic.\n\nTo optimize service delivery on mobile devices, it has been decided that requests to the URL <server>/api/android must be redirected to a specific target group called 'Android-Target-Group', while requests to <server>/api/ios must be sent to a different target group called 'iOS-Target-Group'.\n\nWhat is the best way to implement this routing behavior on AWS?",
+    "options_en": [
+      "A. Configure host-based conditions to route requests based on the domain in the 'Host' header, allowing different target groups to be assigned based on the domain",
+      "B. Replace the Application Load Balancer with a Gateway Load Balancer and use URL path-based rules to forward requests to different target groups",
+      "C. Migrate to a Network Load Balancer and establish routing rules based on the 'Host' header to direct traffic to target groups based on the URL",
+      "D. Apply path-based routing rules within the Application Load Balancer to forward requests to different target groups based on the URL pattern"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #8"
   },
@@ -140,10 +181,15 @@
       "D. Generar un par de claves de acceso (Access Key ID y Secret Access Key) para el usuario y asegurarse de que tiene los permisos necesarios"
     ],
     "correct": 3,
-    "hint": "Para que un usuario de IAM pueda realizar llamadas API desde la CLI, SDKs o herramientas automatizadas, es indispensable generar un conjunto de credenciales de tipo Access Key (Access Key ID y Secret Access Key).",
+    "hint": "La autenticación programática desde herramientas locales o scripts de automatización requiere generar un conjunto de credenciales específicas de acceso denominadas Access Keys.",
     "explanation": "Opción correcta:\n\nGenerar un par de claves de acceso (Access Key ID y Secret Access Key) para el usuario y asegurarse de que tiene los permisos necesarios - Para que un usuario de IAM pueda realizar llamadas API desde la CLI, SDKs o herramientas automatizadas, es indispensable generar un conjunto de credenciales de tipo Access Key (Access Key ID y Secret Access Key). Estas claves permiten la autenticación programática y deben ser protegidas adecuadamente. Además de estas credenciales, también se deben asignar los permisos necesarios mediante políticas de IAM para definir qué servicios y acciones están autorizadas.\n\nOpciones incorrectas:\n\nNo se requiere ninguna acción adicional, el usuario de IAM ya puede ejecutar llamadas API a través de la CLI - Un usuario recién creado en IAM no tiene acceso por defecto a los recursos ni posee credenciales programáticas, por lo que no puede ejecutar llamadas API sin configuraciones adicionales.\n\nAsignar permisos mediante políticas de IAM es suficiente para permitir llamadas API - Asignar políticas de IAM define las acciones permitidas, pero sin un mecanismo de autenticación válido como las claves de acceso, el usuario no puede ejecutar llamadas API.\n\nHabilitar el uso de autenticación multifactor (MFA) para que el usuario pueda autenticarse en la consola y ejecutar llamadas API - La autenticación multifactor (MFA) protege el acceso a la consola de administración de AWS, pero no reemplaza la necesidad de claves de acceso para llamadas API automatizadas.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An infrastructure engineer has created a new IAM user via the AWS CLI with default settings, with the goal of allowing this user to interact programmatically with services like Amazon S3, DynamoDB, AWS Lambda, and other AWS resources. The user needs to run automated scripts and tools that interact with AWS infrastructure through API calls.\n\nWhat step is necessary for this user to successfully authenticate and perform those API calls to AWS services?",
+    "options_en": [
+      "A. No additional action is required, the IAM user can already execute API calls via the CLI",
+      "B. Enable the use of multi-factor authentication (MFA) so the user can authenticate in the console and execute API calls",
+      "C. Assigning permissions via IAM policies is sufficient to allow API calls",
+      "D. Generate a key pair (Access Key ID and Secret Access Key) for the user and make sure they have the necessary permissions"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #9"
   },
@@ -156,10 +202,15 @@
       "D. Crear un trabajo ETL personalizado de AWS Glue, programado periódicamente, que lea los archivos de CloudTrail del bucket de S3, los procese con un script propio para detectar los eventos de seguridad y escriba los resultados en otro bucket para su revisión."
     ],
     "correct": 2,
-    "hint": "AWS CloudTrail registra la actividad de la cuenta (llamadas a la API, inicios de sesión en la consola, etc.).",
+    "hint": "Para recopilar la información de cada conexión que pasa por tu balanceador, incluyendo la IP origen de los clientes y latencias detalladas de red sin afectar el rendimiento de tu aplicación, activa los registros de acceso (Access Logs) del ALB.",
     "explanation": "Opción correcta:\n\nUsar Amazon Athena para definir una tabla que haga referencia a los registros de CloudTrail almacenados en el bucket de S3 y ejecutar consultas SQL que identifiquen los intentos de inicio de sesión fallidos y las actividades no autorizadas. - AWS CloudTrail registra la actividad de la cuenta (llamadas a la API, inicios de sesión en la consola, etc.). Cuando se configura un trail, CloudTrail entrega periódicamente esos eventos como archivos JSON comprimidos (gzip) en un bucket de Amazon S3. Amazon Athena es un servicio de consultas interactivas sin servidor que permite analizar con SQL estándar datos almacenados en S3, sin aprovisionar infraestructura ni construir una canalización ETL, y se paga por los datos escaneados.\n\nAthena no se conecta al historial de eventos de CloudTrail: consulta los archivos que el trail ha entregado en S3. Para ello hay que crear una tabla externa que describa el esquema de los registros de CloudTrail y apunte a su ubicación en el bucket (por ejemplo, s3://bucket/AWSLogs/<account-id>/CloudTrail/). Esa tabla se puede crear con unos pocos clics desde la consola de CloudTrail (opción \"Create Athena table\" del historial de eventos) o con una sentencia CREATE EXTERNAL TABLE en Athena; para volúmenes grandes se recomienda usar particiones (por ejemplo, con partition projection) para reducir los datos escaneados y el coste.\n\nUna vez creada la tabla, el equipo puede ejecutar consultas como estas:\n\nInicios de sesión fallidos en la consola: eventname = 'ConsoleLogin' y responseelements LIKE '%Failure%'.\nLlamadas no autorizadas: errorcode con valores como AccessDenied o Client.UnauthorizedOperation.\nEsta opción cumple todos los requisitos: los registros ya están en S3, las consultas son SQL, no hay servidores que administrar y no se desarrolla ningún código de análisis.\n\nNota: AWS CloudTrail Lake es una funcionalidad distinta. Permite consultar con SQL eventos almacenados en almacenes de datos de eventos (event data stores) administrados por CloudTrail, no los archivos que un trail entrega en S3. El escenario describe un trail con entrega a S3, por lo que la herramienta adecuada es Athena.\n\nOpciones incorrectas:\n\nCrear un trabajo ETL personalizado de AWS Glue, programado periódicamente, que lea los archivos de CloudTrail del bucket de S3, los procese con un script propio para detectar los eventos de seguridad y escriba los resultados en otro bucket para su revisión. - AWS Glue es un servicio sin servidor, pero esta solución obliga a desarrollar, probar y mantener un script ETL propio con la lógica de detección, programar su ejecución y gestionar los resultados intermedios. Además, cada nueva pregunta de investigación exige modificar el código. El enunciado pide expresamente evitar procesos de análisis personalizados; con Athena basta con escribir una consulta SQL sobre los datos existentes.\n\nAprovisionar un dominio de Amazon OpenSearch Service, construir una canalización que ingiera en él los registros de CloudTrail desde S3 y buscar los eventos de seguridad mediante OpenSearch Dashboards. - Amazon OpenSearch Service (antes Amazon Elasticsearch Service) junto con OpenSearch Dashboards (antes Kibana) es una opción válida para búsquedas, visualizaciones y monitorización continua de registros. Sin embargo, requiere dimensionar y administrar un dominio (instancias, almacenamiento, réplicas, actualizaciones), construir y mantener la ingesta desde S3 y pagar por el clúster aunque no se esté consultando. Para investigar registros históricos con SQL ya almacenados en S3, supone bastante más esfuerzo operativo que Athena.\n\nConfigurar notificaciones de eventos de Amazon S3 para la creación de objetos en el bucket de CloudTrail que invoquen una función de AWS Lambda, la cual descomprima cada archivo de registro y lo analice con código personalizado en busca de inicios de sesión fallidos y acciones no autorizadas. - Las notificaciones de eventos de S3 (s3:ObjectCreated:*) sí pueden invocar una función Lambda cada vez que CloudTrail entrega un nuevo archivo, y es un patrón válido para detección reactiva. Pero exige desarrollar y mantener código de análisis (descompresión, parseo del JSON, reglas de detección, gestión de errores y reintentos). Además, solo procesa los archivos nuevos: para investigar los registros históricos ya existentes habría que reprocesarlos con otro mecanismo, y no permite consultas SQL ad hoc. No cumple el requisito de evitar desarrollos personalizados.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A social media company needs to capture detailed information of all HTTP requests that pass through its public Application Load Balancer every five minutes. In addition, they must track the client's IP address and network latencies. They want to use this data to analyze traffic patterns and troubleshoot problems in their Docker applications deployed on the Amazon ECS Anywhere service.\n\nWhich of the following options meets the requirements with the least overhead?",
+    "options_en": [
+      "A. Enable access logs on the Application Load Balancer. Integrate the Amazon ECS cluster with Amazon CloudWatch Application Insights to analyze traffic patterns and simplify troubleshooting",
+      "B. Enable AWS CloudTrail for your Application Load Balancer. Use AWS CloudTrail Lake to analyze and troubleshoot application traffic",
+      "C. Install and run the AWS X-Ray daemon on the Amazon ECS cluster. Use Amazon CloudWatch ServiceLens to analyze traffic crossing the application",
+      "D. Integrate Amazon EventBridge (Amazon CloudWatch Events) in the Application Load Balancer to capture the client's IP address. Use Amazon CloudWatch Container Insights to analyze traffic patterns"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #10"
   },
@@ -172,10 +223,15 @@
       "D. Migrar las instancias EC2 reservadas a instancias On-demand para tener mayor flexibilidad de escalado"
     ],
     "correct": 1,
-    "hint": "Estas implementaciones están diseñadas para entornos que requieren alta disponibilidad y recuperación ante fallos, lo cual es esencial para producción, pero no necesariamente para desarrollo o pruebas.",
+    "hint": "Para ahorrar costos en bases de datos relacionales RDS sin afectar la alta disponibilidad de tu entorno de producción crítica, desactiva la replicación síncrona Multi-AZ de las instancias de desarrollo y pruebas.",
     "explanation": "Opción correcta:\n\nEvaluar la eliminación de la configuración Multi-AZ en las bases de datos RDS de desarrollo y prueba, ya que no requieren alta disponibilidad - Estas implementaciones están diseñadas para entornos que requieren alta disponibilidad y recuperación ante fallos, lo cual es esencial para producción, pero no necesariamente para desarrollo o pruebas. Desactivar esta configuración en entornos no críticos puede reducir significativamente los costos sin impactar negativamente la operación.\n\nOpciones incorrectas:\n\nEliminar el Elastic Load Balancer, ya que representa un costo adicional sin aportar valor directo al rendimiento - El balanceador de carga es esencial para distribuir tráfico entre múltiples instancias y garantizar alta disponibilidad. Eliminarlo comprometería la resiliencia del entorno de producción.\n\nMigrar las instancias EC2 reservadas a instancias On-demand para tener mayor flexibilidad de escalado - Si bien ofrecen un ahorro significativo frente a las On-demand cuando se trata de cargas de trabajo estables y de larga duración, como las de producción. Migrar a On-demand aumentaría los costos en este caso.\n\nReemplazar las instancias EC2 reservadas por instancias Spot para reducir costos operativos - Aunque son más baratas, no ofrecen garantías de disponibilidad, ya que pueden ser interrumpidas por AWS en cualquier momento. Por lo tanto, no son recomendables para cargas críticas de producción como servidores web constantemente activos.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A technology company manages an environment on AWS that includes two reserved EC2 instances for production web servers with root volumes backed by Amazon EBS. These instances maintain a sustained CPU usage of close to 90% and are behind an Elastic Load Balancer to distribute traffic. In addition, they have Amazon RDS instances with MySQL configured in Multi-AZ deployment for production, development, and testing environments.\n\nWhich action would be most appropriate to optimize costs without compromising availability or performance in critical business systems?",
+    "options_en": [
+      "A. Remove the Elastic Load Balancer, as it represents an additional cost without providing direct value to performance",
+      "B. Evaluate removing the Multi-AZ configuration on development and test RDS databases, as they do not require high availability",
+      "C. Replace reserved EC2 instances with Spot instances to reduce operating costs",
+      "D. Migrate reserved EC2 instances to On-demand instances to have greater scaling flexibility"
+    ],
     "theme": "Diseñar arquitecturas resilientes",
     "source": "Examen 6 #11"
   },
@@ -188,10 +244,15 @@
       "D. Amazon FSx for Windows File Server"
     ],
     "correct": 2,
-    "hint": "Está diseñado específicamente para cargas de trabajo de alto rendimiento, como análisis genómico, machine learning, rendering y simulaciones científicas.",
+    "hint": "Para cargas de cómputo intensivo (HPC) que exigen un sistema de archivos compartido y optimizado para paralelismo masivo que se integre de forma nativa para leer y escribir directamente sobre objetos de S3, implementa FSx for Lustre.",
     "explanation": "Opción correcta:\n\nAmazon FSx for Lustre - Está diseñado específicamente para cargas de trabajo de alto rendimiento, como análisis genómico, machine learning, rendering y simulaciones científicas. Se integra de forma nativa con Amazon S3, permitiendo que los datos almacenados en S3 sean accesibles a través de una interfaz de sistema de archivos POSIX altamente optimizada. Esta combinación lo convierte en la mejor opción para entornos HPC que requieren rendimiento extremo y acceso rápido a grandes conjuntos de datos.\n\nOpciones incorrectas:\n\nAmazon Elastic File System (EFS) - Es escalable y proporciona acceso compartido mediante NFS, no ofrece el rendimiento intensivo que requiere un entorno HPC, ni integración directa con Amazon S3.\n\nAmazon FSx for Windows File Server - Es más adecuado para aplicaciones empresariales tradicionales basadas en Windows que usan SMB. No es óptimo para HPC ni se integra nativamente con S3.\n\nAmazon Elastic Block Store (EBS) - Ofrece almacenamiento en bloque de alto rendimiento, pero no proporciona un sistema de archivos compartido escalable ni integración con S3, lo que limita su uso en clústeres HPC distribuidos.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A biotechnology company is designing a High Performance Computing (HPC) environment on AWS to run genomic simulations and process large volumes of laboratory data. This environment must have a file system that provides fast data access, high scaling capacity, and is specifically optimized for HPC workloads. In addition, this file system is required to integrate natively with Amazon S3, so that data stored in S3 can be processed directly using a POSIX-compliant interface.\n\nWhich is the most appropriate storage option to satisfy these technical and performance requirements?",
+    "options_en": [
+      "A. Amazon Elastic File System (EFS)",
+      "B. Amazon Elastic Block Store (EBS)",
+      "C. Amazon FSx for Lustre",
+      "D. Amazon FSx for Windows File Server"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #12"
   },
@@ -204,10 +265,15 @@
       "D. Utilizar la API Multipart Upload de Amazon S3 para dividir los archivos y cargarlos en paralelo"
     ],
     "correct": 3,
-    "hint": "Al dividir archivos grandes en múltiples partes y cargarlas simultáneamente, lo cual reduce significativamente el tiempo total de carga.",
+    "hint": "Para optimizar la velocidad y confiabilidad al subir archivos individuales gigantescos (como videos de alta resolución de más de 5 GB), divide el archivo en partes más pequeñas y cárgalas de forma simultánea (Multipart Upload).",
     "explanation": "Opción correcta:\n\nUtilizar la API Multipart Upload de Amazon S3 para dividir los archivos y cargarlos en paralelo - Al dividir archivos grandes en múltiples partes y cargarlas simultáneamente, lo cual reduce significativamente el tiempo total de carga. Este enfoque es ideal para archivos de gran tamaño como videos de 5 GB o más, ya que permite aprovechar el ancho de banda disponible de forma eficiente. Además, en caso de interrupciones, solo se necesita repetir la carga de las partes fallidas, lo que mejora la resiliencia del proceso.\n\nOpciones incorrectas:\n\nActivar Enhanced Networking en la instancia EC2 utilizando Elastic Network Adapter (ENA) para aumentar el rendimiento de red - Si bien se mejora el rendimiento de red de EC2, por sí solo no aborda la eficiencia en la carga de archivos grandes a S3. La optimización a nivel de transferencia es más efectiva con Multipart Upload.\n\nImplementar Amazon CloudFront como CDN y usar solicitudes HTTP POST para cargar los archivos con menor latencia - Este servicio es una red de entrega de contenido para distribución hacia usuarios finales, no para acelerar cargas a S3. Además, no admite operaciones de carga como HTTP POST de forma directa para este tipo de uso.\n\nMontar un volumen EBS con Provisioned IOPS para almacenar temporalmente los archivos antes de subirlos - No mejora la latencia ni la velocidad de carga a S3, ya que el cuello de botella está en la transferencia de red, no en el almacenamiento temporal local.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A film post-production studio has developed a web platform that allows editors to upload raw video files from workstations connected to EC2 instances in AWS. Each file can exceed 5 GB and must be stored in an Amazon S3 bucket for subsequent processing and archiving. The technical team has detected that uploads of these files are slower than expected, which directly affects the creative workflow and team productivity.\n\nWhich of the following technical strategies is the most appropriate to optimize upload performance to Amazon S3 in this scenario?",
+    "options_en": [
+      "A. Mount an EBS volume with Provisioned IOPS to temporarily store files before uploading them",
+      "B. Enable Enhanced Networking on the EC2 instance using Elastic Network Adapter (ENA) to increase network throughput",
+      "C. Implement Amazon CloudFront as a CDN and use HTTP POST requests to upload files with lower latency",
+      "D. Use the Amazon S3 Multipart Upload API to split files and upload them in parallel"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #13"
   },
@@ -220,10 +286,15 @@
       "D. Integrar Amazon ElastiCache para almacenar en caché las consultas más frecuentes y disminuir la carga en RDS"
     ],
     "correct": 2,
-    "hint": "Es posible alcanzar latencias de replicación menores a un segundo, lo cual es ideal para aplicaciones distribuidas globalmente que requieren alta disponibilidad y acceso rápido a los datos.",
+    "hint": "Para reducir drásticamente la latencia de replicación de lectura entre diferentes regiones geográficas a menos de un segundo, migra tus bases de datos hacia la arquitectura de almacenamiento elástico de Aurora.",
     "explanation": "Opción correcta:\n\nMigrar la base de datos a Amazon Aurora y habilitar réplicas de lectura entre regiones para aprovechar la replicación optimizada de baja latencia - Es posible alcanzar latencias de replicación menores a un segundo, lo cual es ideal para aplicaciones distribuidas globalmente que requieren alta disponibilidad y acceso rápido a los datos. Aurora también proporciona mayor escalabilidad con hasta 15 réplicas de lectura y replicación casi en tiempo real.\n\nOpciones incorrectas:\n\nImplementar una réplica de lectura en Amazon RDS para MySQL en la segunda región para distribuir la carga de lectura - La replicación asincrónica estándar, suele tener una latencia mayor a 1 segundo entre regiones, lo que no cumple con el requisito del escenario.\n\nIntegrar Amazon ElastiCache para almacenar en caché las consultas más frecuentes y disminuir la carga en RDS - Aunque se mejora el rendimiento de lectura mediante almacenamiento en caché, no resuelve el problema específico de la latencia de replicación entre regiones.\n\nActualizar el motor de base de datos MySQL a una versión más reciente para mejorar el rendimiento de replicación - No cambia el modelo de replicación subyacente (asincrónica) entre regiones, por lo tanto, no mejora significativamente la latencia.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An international digital media company uses Amazon RDS for MySQL 5.6 with Multi-AZ configuration enabled to ensure high availability. Its web applications are distributed between two AWS regions to provide low-latency access to global users. Recently, due to increased traffic on its platform, the volume of read operations has grown significantly. The infrastructure team has observed a notable delay when executing read queries in the secondary region.\n\nThe solutions architect needs to implement a strategy that drastically reduces cross-region read replication latency, ideally below 1 second, to satisfy global performance requirements.\n\nWhich of the following options provides the most appropriate solution for this scenario?",
+    "options_en": [
+      "A. Implement a read replica in Amazon RDS for MySQL in the second region to distribute the read load",
+      "B. Update the MySQL database engine to a newer version to improve replication performance",
+      "C. Migrate the database to Amazon Aurora and enable cross-region read replicas to leverage optimized low-latency replication",
+      "D. Integrate Amazon ElastiCache to cache the most frequent queries and decrease the load on RDS"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #14"
   },
@@ -236,10 +307,15 @@
       "D. Transformar los archivos JSON al formato columnar Apache Parquet. Asegurarse de que los usuarios cuenten con el permiso IAM lakeformation:GetDataAccess para acceder a los datos protegidos"
     ],
     "correct": 3,
-    "hint": "El formato Apache Parquet es un formato de almacenamiento columnar que permite una lectura más eficiente por parte de Amazon Athena, ya que permite escanear solo las columnas requeridas por cada consulta.",
+    "hint": "Para acelerar las consultas analíticas de Athena reduciendo los gigabytes escaneados de tus archivos JSON en S3, conviértelos a un formato columnar óptimo (como Parquet) y otorga el permiso de acceso a datos de Lake Formation.",
     "explanation": "Opción correcta:\n\nTransformar los archivos JSON al formato columnar Apache Parquet. Asegurarse de que los usuarios cuenten con el permiso IAM lakeformation:GetDataAccess para acceder a los datos protegidos - El formato Apache Parquet es un formato de almacenamiento columnar que permite una lectura más eficiente por parte de Amazon Athena, ya que permite escanear solo las columnas requeridas por cada consulta. Esto reduce drásticamente la cantidad de datos leídos, mejorando el tiempo de respuesta y disminuyendo los costos de ejecución. Además, es fundamental garantizar que los analistas tengan el permiso lakeformation:GetDataAccess para poder acceder a los datos almacenados y catalogados mediante AWS Lake Formation, sin comprometer la seguridad del entorno.\n\nOpciones incorrectas:\n\nConvertir los archivos JSON a formato CSV. Aplicar políticas detalladas de control de acceso a nivel de tabla y base de datos usando Lake Formation - Aunque CSV es un formato comúnmente utilizado, no es eficiente para grandes volúmenes de datos. Athena ejecuta consultas más rápido sobre formatos columnares como Parquet u ORC en comparación con CSV, que es un formato basado en filas.\n\nAplicar compresión GZIP sobre los archivos JSON antes de almacenarlos en S3. Utilizar políticas IAM con condiciones aws:SourceArn y aws:SourceAccount para proteger contra el ataque de confused deputy - Comprimir archivos con GZIP ayuda a reducir el almacenamiento, pero no mejora sustancialmente el rendimiento de las consultas en Athena. Las claves de contexto IAM mencionadas son más relevantes para servicios como AWS Lambda o AWS Step Functions al invocar otros recursos.\n\nReducir el tamaño de los archivos mediante minificación de JSON y usar control de acceso basado en etiquetas (LF-TBAC) en Lake Formation para mantener la seguridad - La minificación de JSON solo reduce el tamaño del archivo superficialmente y no impacta de manera significativa el rendimiento de las consultas. Además, aunque LF-TBAC es útil para ciertos escenarios de control de acceso basado en atributos, no sustituye la optimización necesaria en el formato de almacenamiento para lograr un rendimiento óptimo.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A financial services company manages a data analysis platform where hundreds of JSON files are uploaded per hour to an Amazon S3 bucket. These files are cataloged using AWS Lake Formation and are subsequently queried by analysts using Amazon Athena to obtain business insights. However, the team has reported that queries take a considerable time to complete due to the growing volume of data.\n\nWhich approach should be adopted to optimize query performance in Athena without compromising security or data access control?",
+    "options_en": [
+      "A. Apply GZIP compression on JSON files before storing them in S3. Use IAM policies with aws:SourceArn and aws:SourceAccount conditions to protect against the confused deputy attack",
+      "B. Reduce file size via JSON minification and use tag-based access control (LF-TBAC) in Lake Formation to maintain security",
+      "C. Convert JSON files to CSV format. Apply detailed table and database level access control policies using Lake Formation",
+      "D. Transform JSON files to Apache Parquet columnar format. Ensure users have the lakeformation:GetDataAccess IAM permission to access protected data"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #15"
   },
@@ -252,10 +328,15 @@
       "D. { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:Put*\", \"dynamodb:Delete*\", \"dynamodb:Get*\", \"dynamodb:Update*\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] }"
     ],
     "correct": 2,
-    "hint": "Esta política concede exclusivamente los cuatro permisos necesarios para realizar operaciones CRUD sobre ítems individuales de la tabla blockstellart: PutItem, GetItem, UpdateItem y DeleteItem.",
+    "hint": "Busca la política que restringe las acciones lógicas de IAM específicamente a las funciones GetItem, PutItem, UpdateItem y DeleteItem, limitando el recurso del ARN exclusivamente a la tabla que deseas autorizar.",
     "explanation": "Opción correcta:\n\n{ \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:PutItem\", \"dynamodb:GetItem\", \"dynamodb:UpdateItem\", \"dynamodb:DeleteItem\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] } - Esta política concede exclusivamente los cuatro permisos necesarios para realizar operaciones CRUD sobre ítems individuales de la tabla blockstellart: PutItem, GetItem, UpdateItem y DeleteItem.\n\nAdemás, el recurso está limitado al ARN de una única tabla concreta. Por tanto, cumple el principio de mínimo privilegio: no permite administrar la tabla, acceder a otras tablas ni ejecutar operaciones adicionales.\n\nOpciones incorrectas:\n\n{ \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] } - Aunque el recurso está limitado a una única tabla, \"Action\": \"*\" concede todas las acciones compatibles sobre ella. Esto puede incluir operaciones administrativas como modificar o eliminar la tabla, por lo que excede los permisos requeridos.\n\n{ \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:Put*\", \"dynamodb:Delete*\", \"dynamodb:Get*\", \"dynamodb:Update*\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] } - Los comodines en las acciones (Put*, Delete*, Get* y Update*) pueden conceder permisos adicionales más allá de las cuatro operaciones de ítems solicitadas. Por ejemplo, Delete* puede incluir acciones administrativas como DeleteTable y Update* puede incluir UpdateTable.\n\n{ \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:PutItem\", \"dynamodb:DeleteItem\", \"dynamodb:GetItem\", \"dynamodb:UpdateItem\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/*\" } ] } - Las acciones son adecuadas para CRUD de ítems, pero el recurso utiliza table/*, lo que permite acceder a cualquier tabla de DynamoDB de la cuenta en la región us-east-2. Esto incumple el requisito de limitar el acceso exclusivamente a la tabla blockstellart.\n\nReferencia conceptual:\n\nPara aplicar el principio de mínimo privilegio en IAM, se deben especificar tanto las acciones exactas requeridas como el ARN concreto del recurso autorizado.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An application developed in Python and deployed on VMware Cloud on AWS needs to access a specific Amazon DynamoDB table called blockstellart.\n\nThe IAM identity used by the application must be able to perform CRUD operations only on individual items of this table: create (PutItem), read (GetItem), update (UpdateItem), and delete (DeleteItem). The application does not need to query or scan the table, perform batch operations, or manage the table.\n\nFollowing the principle of least privilege, which of the following IAM policies grants exactly the necessary permissions and only on the blockstellart table?",
+    "options_en": [
+      "A. { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:PutItem\", \"dynamodb:DeleteItem\", \"dynamodb:GetItem\", \"dynamodb:UpdateItem\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/*\" } ] }",
+      "B. { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] }",
+      "C. { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:PutItem\", \"dynamodb:GetItem\", \"dynamodb:UpdateItem\", \"dynamodb:DeleteItem\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] }",
+      "D. { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": [ \"dynamodb:Put*\", \"dynamodb:Delete*\", \"dynamodb:Get*\", \"dynamodb:Update*\" ], \"Resource\": \"arn:aws:dynamodb:us-east-2:123456789012:table/blockstellart\" } ] }"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #16"
   },
@@ -268,10 +349,15 @@
       "D. Reiniciar la instancia EC2 para resolver cualquier error interno que impida el acceso remoto"
     ],
     "correct": 1,
-    "hint": "Para conectarse a una instancia de Amazon EC2 que ejecuta Windows mediante el protocolo RDP (Escritorio Remoto), se debe permitir el tráfico entrante en el puerto TCP 3389 en el grupo de seguridad de la instancia.",
+    "hint": "Para permitir el acceso a un servidor Windows mediante Escritorio Remoto (RDP), debes autorizar de entrada el puerto TCP 3389 en el grupo de seguridad de tu máquina virtual.",
     "explanation": "Opción correcta:\n\nModificar el grupo de seguridad asociado a la instancia EC2 para permitir el tráfico entrante en el puerto 3389 desde la IP pública de la empresa - Para conectarse a una instancia de Amazon EC2 que ejecuta Windows mediante el protocolo RDP (Escritorio Remoto), se debe permitir el tráfico entrante en el puerto TCP 3389 en el grupo de seguridad de la instancia. Este puerto debe estar abierto desde la dirección IP de origen que realiza la conexión, ya sea una dirección pública o una IP específica de la red corporativa.\n\nOpciones incorrectas:\n\nReiniciar la instancia EC2 para resolver cualquier error interno que impida el acceso remoto - Reiniciar no resolverá el problema si el grupo de seguridad no permite tráfico RDP. La configuración de red tiene prioridad sobre el estado del sistema operativo.\n\nAbrir el puerto 22 en el grupo de seguridad para permitir conexiones SSH desde la IP corporativa - El puerto se usa para conexiones SSH, típicamente en instancias basadas en Linux. No es aplicable a conexiones RDP con sistemas Windows.\n\nEliminar la instancia EC2 actual y lanzar una nueva con una AMI actualizada - No solucionará el problema si la configuración del grupo de seguridad sigue sin incluir la regla para el puerto 3389. Es mejor ajustar la configuración existente.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A technology company has launched a new EC2 instance with Windows Server to enable remote access for its administrators. However, when trying to establish a Remote Desktop connection from a corporate workstation, connection attempts constantly fail.\n\nThe solutions architect has validated that the instance has an assigned public IP address, that the Internet gateway is correctly configured, and that route tables allow outbound and inbound traffic.\n\nWhat additional step must be performed to allow successful Remote Desktop access?",
+    "options_en": [
+      "A. Delete the current EC2 instance and launch a new one with an updated AMI",
+      "B. Modify the security group associated with the EC2 instance to allow inbound traffic on port 3389 from the company's public IP",
+      "C. Open port 22 in the security group to allow SSH connections from the corporate IP",
+      "D. Restart the EC2 instance to resolve any internal error preventing remote access"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #17"
   },
@@ -284,10 +370,15 @@
       "D. Establecer un transit gateway con un attachment de peering entre la VPC de us-west-2 y la VPC de eu-central-1. Después de que los transit gateways estén correctamente emparejados y el enrutamiento esté configurado, crear una regla entrante en el grupo de seguridad de la base de datos de eu-central-1 que haga referencia al ID del grupo de seguridad de los servidores de aplicación en us-west-2."
     ],
     "correct": 0,
-    "hint": "La solución correcta establece una conexión de VPC peering entre las dos regiones, y configura correctamente la regla entrante en el grupo de seguridad de la base de datos de eu-central-1 para permitir tráfico desde las direcciones IP de los servidores de aplicación de us-west-2, que es la forma correcta de configurar esto ya que los grupos de seguridad no pueden ser referenciados entre regiones.",
+    "hint": "Para interconectar de forma directa redes privadas VPC de diferentes regiones de AWS, utiliza un VPC Peering. Ten en cuenta que no se pueden referenciar IDs de grupos de seguridad de otras regiones, por lo que debes autorizar mediante rangos de IP.",
     "explanation": "Opción correcta:\n\nConfigurar una conexión de VPC peering entre la VPC de us-west-2 y la VPC de eu-central-1. Actualizar las tablas de enrutamiento de subred en consecuencia. Crear una regla entrante en el grupo de seguridad de la base de datos de eu-central-1 que permita tráfico desde las direcciones IP de los servidores de aplicación de us-west-2. - La solución correcta establece una conexión de VPC peering entre las dos regiones, y configura correctamente la regla entrante en el grupo de seguridad de la base de datos de eu-central-1 para permitir tráfico desde las direcciones IP de los servidores de aplicación de us-west-2, que es la forma correcta de configurar esto ya que los grupos de seguridad no pueden ser referenciados entre regiones.\n\nOpciones incorrectas:\n\nEstablecer un transit gateway con un attachment de peering entre la VPC de us-west-2 y la VPC de eu-central-1. Después de que los transit gateways estén correctamente emparejados y el enrutamiento esté configurado, crear una regla entrante en el grupo de seguridad de la base de datos de eu-central-1 que haga referencia al ID del grupo de seguridad de los servidores de aplicación en us-west-2. - No puedes hacer referencia a un grupo de seguridad de otra región. Los grupos de seguridad son específicos de región y solo pueden ser referenciados dentro de la misma región.\n\nCrear una conexión de VPC peering entre la VPC de us-west-2 y la VPC de eu-central-1. Agregar las rutas apropiadas a las tablas de enrutamiento de subred. Crear una regla entrante en el grupo de seguridad de la aplicación de us-west-2 que permita tráfico desde las direcciones IP de los servidores de base de datos de eu-central-1. - En este escenario, queremos permitir tráfico desde los servidores de aplicación en us-west-2 hacia los servidores de base de datos en eu-central-1. La regla entrante debe configurarse en el grupo de seguridad de la base de datos de eu-central-1 para permitir este tráfico.\n\nEstablecer una conexión de VPC peering entre la VPC de us-west-2 y la VPC de eu-central-1. Modificar las tablas de enrutamiento de subred en consecuencia. Crear una regla entrante en el grupo de seguridad de la base de datos de eu-central-1 que haga referencia al ID del grupo de seguridad de los servidores de aplicación en us-west-2. - No puedes hacer referencia a un grupo de seguridad de otra región. Los grupos de seguridad son específicos de región y solo pueden ser referenciados dentro de la misma región.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An international logistics company named StellartLogistics has web applications running on AWS in the us-west-2 region and database servers in the eu-central-1 region. Applications running in a VPC in us-west-2 need to securely communicate with databases running in a VPC in eu-central-1.\n\nWhich network design will meet these requirements?",
+    "options_en": [
+      "A. Configure a VPC peering connection between the us-west-2 VPC and the eu-central-1 VPC. Update subnet route tables accordingly. Create an inbound rule in the eu-central-1 database security group that allows traffic from the IP addresses of the us-west-2 application servers.",
+      "B. Create a VPC peering connection between the us-west-2 VPC and the eu-central-1 VPC. Add appropriate routes to subnet route tables. Create an inbound rule in the us-west-2 application security group that allows traffic from the IP addresses of the eu-central-1 database servers.",
+      "C. Establish a VPC peering connection between the us-west-2 VPC and the eu-central-1 VPC. Modify subnet route tables accordingly. Create an inbound rule in the eu-central-1 database security group referencing the security group ID of the us-west-2 application servers.",
+      "D. Establish a transit gateway with a peering attachment between the us-west-2 VPC and the eu-central-1 VPC. After transit gateways are successfully peered and routing is configured, create an inbound rule in the eu-central-1 database security group referencing the security group ID of the us-west-2 application servers."
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #18"
   },
@@ -300,10 +391,15 @@
       "D. Ejecutar las APIs sobre una flota de instancias Spot de Amazon EC2 con Elastic Fabric Adapter (EFA) y balancear la carga mediante un Application Load Balancer"
     ],
     "correct": 1,
-    "hint": "AWS Lambda permite ejecutar funciones sin necesidad de administrar servidores, lo que reduce significativamente los costos, especialmente en aplicaciones con tráfico variable.",
+    "hint": "Para levantar APIs web de forma serverless pagando estrictamente por petición procesada y sin aprovisionar ni administrar servidores de ningún tipo, acopla API Gateway con funciones Lambda.",
     "explanation": "Opción correcta:\n\nImplementar las APIs usando AWS Lambda junto con Amazon API Gateway para una arquitectura completamente sin servidor - AWS Lambda permite ejecutar funciones sin necesidad de administrar servidores, lo que reduce significativamente los costos, especialmente en aplicaciones con tráfico variable. Al integrarse con Amazon API Gateway, puedes exponer fácilmente tus funciones como endpoints HTTP(S) seguros y escalables. Esta solución sin servidor es ideal para migrar APIs RESTful y soportar cargas impredecibles con mínimo esfuerzo operacional y gran escalabilidad.\n\nOpciones incorrectas:\n\nDiseñar una arquitectura basada en microservicios utilizando Amazon ECS con imágenes almacenadas en ECR y ejecutadas sobre Fargate - Aunque se simplifica la ejecución de contenedores, no es tan rentable ni tan fácil de escalar como Lambda cuando se trata de cargas ligeras y altamente variables como las de APIs.\n\nAlmacenar las APIs como archivos JavaScript estáticos en un bucket de Amazon S3, sirviéndolos mediante una distribución de CloudFront - Es ideal para contenido estático, pero no puede ejecutar código o manejar lógica dinámica necesaria para APIs RESTful.\n\nEjecutar las APIs sobre una flota de instancias Spot de Amazon EC2 con Elastic Fabric Adapter (EFA) y balancear la carga mediante un Application Load Balancer - Estos servicios están orientados a cargas de trabajo de computación de alto rendimiento (HPC), como simulaciones científicas. Este enfoque no es óptimo para servir APIs web, ya que carece de la elasticidad y simplicidad de una solución sin servidor.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "An immersive video game development company has experienced rapid growth with its virtual reality (VR) and augmented reality (AR) applications. Currently, its RESTful APIs run on physical servers within its data center, which has begun to limit its ability to scale and control costs in the face of growing global demand.\n\nThe company wants to migrate these APIs to AWS to achieve greater elasticity, reduce operational burden, and optimize infrastructure costs.\n\nWhich of the following options represents the most cost-effective, scalable, and easy-to-maintain solution for this use case?",
+    "options_en": [
+      "A. Store APIs as static JavaScript files in an Amazon S3 bucket, serving them through a CloudFront distribution",
+      "B. Implement the APIs using AWS Lambda along with Amazon API Gateway for a fully serverless architecture",
+      "C. Design a microservices-based architecture using Amazon ECS with images stored in ECR and run on Fargate",
+      "D. Run the APIs on a fleet of Amazon EC2 Spot instances with Elastic Fabric Adapter (EFA) and load balance them using an Application Load Balancer"
+    ],
     "theme": "Diseñar arquitecturas de alto rendimiento",
     "source": "Examen 6 #19"
   },
@@ -316,10 +412,15 @@
       "D. Cifrar las credenciales de acceso a la API y guardarlas dentro del sistema de archivos local de la instancia EC2"
     ],
     "correct": 0,
-    "hint": "Es la forma recomendada y más segura de otorgar permisos para acceder a otros servicios de AWS, como Amazon S3.",
+    "hint": "Para que tus aplicaciones web en EC2 se autentiquen de manera segura para realizar operaciones en S3 sin guardar credenciales en archivos locales o código, asocia la instancia a un rol de IAM.",
     "explanation": "Opción correcta:\n\nCrear un rol de IAM con permisos apropiados y asignarlo directamente a la instancia EC2 que ejecuta la aplicación - Es la forma recomendada y más segura de otorgar permisos para acceder a otros servicios de AWS, como Amazon S3. Esto elimina la necesidad de manejar manualmente claves de acceso, ya que la instancia obtiene credenciales temporales automáticamente a través del rol asignado. Además, este enfoque mejora la seguridad, reduce errores humanos y facilita la rotación automática de credenciales.\n\nOpciones incorrectas:\n\nCifrar las credenciales de acceso a la API y guardarlas dentro del sistema de archivos local de la instancia EC2 - Aunque proporciona un nivel de protección, almacenarlas en disco sigue siendo una mala práctica, ya que cualquier acceso no autorizado a la instancia podría exponerlas.\n\nGuardar las credenciales de la API en Amazon S3 Glacier para recuperarlas en tiempo de ejecución - No está diseñado ni optimizado para acceder a credenciales de manera eficiente o frecuente.\n\nColocar las credenciales de la API dentro del código fuente de la aplicación web en la instancia EC2 - Representa un grave riesgo de seguridad. Este enfoque puede conducir a filtraciones accidentales si el código se comparte o versiona en repositorios públicos o mal gestionados.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A graphic design company has launched a web application hosted on an EC2 instance that allows users to apply filters and artistic effects to their uploaded images. Once processed, these images must be automatically stored in an Amazon S3 bucket via authenticated S3 API calls using PUT operations.\n\nSince the application requires authentication to perform these operations on the S3 bucket, what is the most secure and efficient way to manage the credentials needed to access AWS services?",
+    "options_en": [
+      "A. Create an IAM role with appropriate permissions and assign it directly to the EC2 instance running the application",
+      "B. Save API credentials in Amazon S3 Glacier to retrieve them at runtime",
+      "C. Place the API credentials inside the web application source code on the EC2 instance",
+      "D. Encrypt API access credentials and store them within the local file system of the EC2 instance"
+    ],
     "theme": "Diseñar arquitecturas seguras",
     "source": "Examen 6 #20"
   },
@@ -332,10 +433,15 @@
       "D. Amazon Elastic Beanstalk"
     ],
     "correct": 2,
-    "hint": "AWS Lambda te permite ejecutar código sin aprovisionar o administrar servidores.",
+    "hint": "Para tareas de procesamiento masivo completamente tolerantes a interrupciones rápidas, la opción de compra que aprovecha la capacidad de procesamiento de código serverless bajo demanda es AWS Lambda.",
     "explanation": "Opción correcta:\n\nFunciones de AWS Lambda - AWS Lambda te permite ejecutar código sin aprovisionar o administrar servidores. Solo pagas por el tiempo de cómputo que consumes. Lambda tiene un tiempo máximo de ejecución de 900 segundos y la memoria puede asignarse hasta 3008 MB. Por lo tanto, la solución más rentable será AWS Lambda.\n\nOpciones incorrectas:\n\nInstancias spot de Amazon EC2 - Las instancias EC2 deben ejecutarse continuamente esperando trabajos para procesar, por lo que incluso con spot esto sería menos rentable (y sujeto a terminación).\n\nTareas de AWS Fargate - Fargate ejecuta contenedores Docker y es serverless. Sin embargo, pagas por el tiempo de ejecución de las tareas, por lo que no será tan rentable.\n\nAmazon Elastic Beanstalk - Este servicio también depende de instancias de Amazon EC2, por lo que no sería tan rentable.",
-    "question_en": "",
-    "options_en": [],
+    "question_en": "A tool needs to analyze data stored in an Amazon S3 bucket. The data processing takes a few seconds and the results are then written to another S3 bucket. Less than 256 MB of memory is needed to run the process. What would be the most cost-effective compute solution for this use case?",
+    "options_en": [
+      "A. Amazon EC2 Spot Instances",
+      "B. AWS Fargate tasks",
+      "C. AWS Lambda functions",
+      "D. Amazon Elastic Beanstalk"
+    ],
     "theme": "Diseñar arquitecturas con precio optimizado",
     "source": "Examen 6 #21"
   },
