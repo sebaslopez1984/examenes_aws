@@ -158,10 +158,15 @@ function applyPreferencesToLocal(prefs) {
 
 function setSyncStatus(message, state = 'idle') {
     const statusEl = document.getElementById('cloud-sync-status');
-    if (!statusEl) return;
-    statusEl.setAttribute('aria-live', state === 'syncing' ? 'off' : 'polite');
-    statusEl.textContent = message;
-    statusEl.dataset.state = state;
+    if (statusEl) {
+        statusEl.setAttribute('aria-live', state === 'syncing' ? 'off' : 'polite');
+        statusEl.textContent = message;
+        statusEl.dataset.state = state;
+    }
+    const dotEl = document.getElementById('menu-sync-dot');
+    if (dotEl) {
+        dotEl.dataset.state = state;
+    }
 }
 
 function updateAuthUI(user) {

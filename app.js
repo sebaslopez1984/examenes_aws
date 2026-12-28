@@ -175,6 +175,7 @@ async function loadCertification(certId, preferredExam = null) {
         document.getElementById('progress-bar').style.width = '0%';
         setQuizControlsVisible(false);
         renderNavPanel();
+        updateActiveContextUI();
 
         document.getElementById('question-text').innerText =
             `Todavía no hay exámenes cargados para ${cleanTitle}.\n\n` +
@@ -502,9 +503,42 @@ function getFilteredIndices() {
 
 function syncDomainSelectorUI() {
     const select = document.getElementById('domain-selector');
-    if (!select) return;
-    select.value = selectedDomain;
-    select.classList.toggle('is-filtered', Boolean(selectedDomain));
+    if (select) {
+        select.value = selectedDomain;
+        select.classList.toggle('is-filtered', Boolean(selectedDomain));
+    }
+    updateActiveContextUI();
+}
+
+function updateActiveContextUI() {
+    const pillText = document.getElementById('active-context-text');
+    const drawerExamName = document.getElementById('drawer-current-exam-name');
+    const resetBtn = document.getElementById('drawer-reset-btn');
+
+    if (!currentExamFile) {
+        if (pillText) pillText.textContent = 'Sin examen activo';
+        if (drawerExamName) drawerExamName.textContent = '—';
+        if (resetBtn) resetBtn.disabled = true;
+        return;
+    }
+
+    const examLabel = getExamLabel(currentExamFile);
+    let domainText = '';
+    if (selectedDomain === NO_DOMAIN_VALUE) {
+        domainText = 'Sin dominio';
+    } else if (selectedDomain) {
+        domainText = formatDomainLabel(selectedDomain);
+    }
+
+    if (pillText) {
+        pillText.textContent = domainText ? `${examLabel} · ${domainText}` : examLabel;
+    }
+    if (drawerExamName) {
+        drawerExamName.textContent = examLabel;
+    }
+    if (resetBtn) {
+        resetBtn.disabled = false;
+    }
 }
 
 function populateDomainFilter() {
@@ -1255,6 +1289,16 @@ function goToQuestion(index) {
     currentIndex = index;
     saveProgress();
     renderQuestion();
+
+    if (window.matchMedia('(max-width: 1024px)').matches) {
+        const panel = document.getElementById('nav-panel');
+        const toggleBtn = document.getElementById('nav-toggle-btn');
+        if (panel && !panel.classList.contains('is-collapsed')) {
+            panel.classList.add('is-collapsed');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 function renderNavPanel() {
@@ -1299,6 +1343,7 @@ function renderNavPanel() {
 }
 
 function resetProgress() {
+    if (!currentExamFile) return;
     const examName = getExamLabel(currentExamFile);
     if (confirm(`¿Reiniciar el examen "${examName}"?\n\nSe borrará solo tu avance y marcas de ESTE examen. Los demás exámenes no se tocan.`)) {
         localStorage.removeItem(storageKey('current_index'));
@@ -1316,6 +1361,9 @@ function resetProgress() {
         document.getElementById('quiz-body').style.display = 'block';
         document.getElementById('return-results-btn').style.display = 'none';
         renderQuestion();
+        if (typeof window.closeMenuDrawer === 'function') {
+            window.closeMenuDrawer();
+        }
     }
 }
 
@@ -1370,6 +1418,16 @@ function reviewIncorrectQuestion(index) {
     currentIndex = index;
     saveProgress();
     renderQuestion();
+
+    if (window.matchMedia('(max-width: 1024px)').matches) {
+        const panel = document.getElementById('nav-panel');
+        const toggleBtn = document.getElementById('nav-toggle-btn');
+        if (panel && !panel.classList.contains('is-collapsed')) {
+            panel.classList.add('is-collapsed');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 // Calcula estadísticas de aciertos/errores agrupadas por theme.
@@ -1601,6 +1659,130 @@ function initHelpDialog() {
     }
 }
 
+// Menú lateral deslizable (Navigation Drawer <dialog> desde la izquierda)
+function initMenuDrawer() {
+    const drawer = document.getElementById('menu-drawer');
+    const openBtn = document.getElementById('menu-open-btn');
+    const contextBtn = document.getElementById('active-context-btn');
+    const closeBtn = document.getElementById('menu-close-btn');
+    if (!drawer || !openBtn || !closeBtn) return;
+
+    const scroller = drawer.querySelector('.Drawer-scroller');
+    const sheet = drawer.querySelector('.Drawer-sheet');
+    if (!scroller || !sheet) return;
+
+    let hasBeenVisible = false;
+
+    async function openDrawer() {
+        if (drawer.open) return;
+        hasBeenVisible = false;
+        drawer.showModal();
+
+        if (!CSS.supports('scroll-initial-target', 'nearest')) {
+            scroller.scrollTo({ left: scroller.scrollWidth, behavior: 'instant' });
+            await new Promise((r) =>
+                requestAnimationFrame(() => requestAnimationFrame(r))
+            );
+        }
+
+        scroller.scrollTo({ left: 0, behavior: 'auto' });
+    }
+
+    function closeDrawer() {
+        if (!drawer.open) return;
+        hasBeenVisible = true;
+        scroller.scrollTo({ left: scroller.scrollWidth, behavior: 'auto' });
+    }
+
+    function onDrawerOpened() {
+        hasBeenVisible = true;
+        openBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function onDrawerClosed() {
+        hasBeenVisible = false;
+        if (drawer.open) {
+            drawer.close();
+        }
+        openBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (!CSS.supports('animation-timeline: scroll()')) {
+        scroller.addEventListener('scroll', () => {
+            const maxScroll = Math.max(1, sheet.offsetWidth);
+            const ratio = 1 - Math.max(0, Math.min(1, scroller.scrollLeft / maxScroll));
+            drawer.style.setProperty('--drawer-backdrop', String(ratio));
+        }, { passive: true });
+    }
+
+    const visibleThreshold = Math.min(0.05, 1 / Math.max(320, window.innerWidth));
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (!drawer.open) return;
+            const entry = entries[entries.length - 1];
+            if (entry.intersectionRatio >= visibleThreshold) {
+                hasBeenVisible = true;
+            }
+            if (hasBeenVisible && entry.intersectionRatio < visibleThreshold) {
+                onDrawerClosed();
+            }
+            if (entry.intersectionRatio >= 0.99) {
+                onDrawerOpened();
+            }
+        },
+        { root: drawer, threshold: [visibleThreshold, 0.99] }
+    );
+    observer.observe(sheet);
+
+    openBtn.addEventListener('click', openDrawer);
+    if (contextBtn) contextBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+
+    drawer.addEventListener('click', (event) => {
+        if (!sheet.contains(event.target)) closeDrawer();
+    });
+
+    drawer.addEventListener('cancel', (event) => {
+        if (event.cancelable) {
+            event.preventDefault();
+            closeDrawer();
+        }
+    });
+
+    window.openMenuDrawer = openDrawer;
+    window.closeMenuDrawer = closeDrawer;
+}
+
+// Panel de navegación plegable en tablet/mobile (<= 1024px) y siempre abierto en desktop
+function initMobileNavToggle() {
+    const panel = document.getElementById('nav-panel');
+    const toggleBtn = document.getElementById('nav-toggle-btn');
+    if (!panel || !toggleBtn) return;
+
+    const mq = window.matchMedia('(max-width: 1024px)');
+
+    function syncForViewport(isMobile) {
+        if (isMobile) {
+            panel.classList.add('is-collapsed');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        } else {
+            panel.classList.remove('is-collapsed');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    syncForViewport(mq.matches);
+    mq.addEventListener('change', (e) => syncForViewport(e.matches));
+
+    toggleBtn.addEventListener('click', () => {
+        if (!mq.matches) return;
+        const collapsed = panel.classList.toggle('is-collapsed');
+        toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+}
+
 // Iniciar aplicación
 initHelpDialog();
+initMenuDrawer();
+initMobileNavToggle();
 initApp();
