@@ -882,7 +882,7 @@ dialog::backdrop {
     }
 
     .container {
-        padding: 16px;
+        padding: 36px 16px 16px;
     }
 
     .nav-grid {
@@ -895,8 +895,21 @@ dialog::backdrop {
         gap: 10px;
     }
 
+    .mode-switch {
+        justify-content: center;
+    }
+
+    .saber {
+        width: 28px;
+        height: 10px;
+    }
+
     .header-selectors-row {
         grid-template-columns: 1fr;
+    }
+
+    .exam-selector {
+        font-size: 16px;
     }
 
     .exam-selector,
@@ -909,15 +922,24 @@ dialog::backdrop {
     .title {
         flex: 0 0 auto;
         font-size: 1rem;
+        padding-right: 26px;
     }
 
     .question-text {
         font-size: 1rem;
     }
 
+    .hint-box,
+    .explanation-box,
+    .translation-box {
+        max-height: none;
+        overflow-y: visible;
+    }
+
     .btn {
         width: 100%;
         margin-left: 0;
+        padding: 12px 16px;
     }
 
     .btn-reset {
