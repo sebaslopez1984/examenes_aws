@@ -38,17 +38,25 @@ body {
     border: 1px solid var(--border-color);
 }
 
-.nav-panel {
+.sidebar {
     width: 280px;
+    box-sizing: border-box;
+    position: absolute;
+    top: 0;
+    left: calc(100% + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.nav-panel {
+    width: 100%;
     box-sizing: border-box;
     background-color: var(--card-bg);
     padding: 20px;
     border-radius: 12px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     border: 1px solid var(--border-color);
-    position: absolute;
-    top: 0;
-    left: calc(100% + 20px);
 }
 
 .nav-panel h3 {
@@ -216,6 +224,200 @@ body {
 .domain-selector.is-filtered {
     border-color: var(--accent);
     box-shadow: 0 0 0 1px rgba(255, 153, 0, 0.35);
+}
+
+/* Panel lateral de sincronización en la nube (Firebase Auth + Firestore) */
+.cloud-panel {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--card-bg);
+    padding: 14px 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    border: 1px solid var(--border-color);
+    container: cloud-panel / inline-size;
+}
+
+.cloud-panel-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cloud-sync-info {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.cloud-sync-status {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    overflow-wrap: break-word;
+}
+
+.cloud-sync-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.cloud-sync-status[data-state="synced"] {
+    color: #4ade80;
+}
+
+.cloud-sync-status[data-state="synced"]::before {
+    background-color: var(--correct);
+}
+
+.cloud-sync-status[data-state="syncing"] {
+    color: var(--accent);
+}
+
+.cloud-sync-status[data-state="syncing"]::before {
+    background-color: var(--accent);
+}
+
+.cloud-sync-status[data-state="error"] {
+    color: #f87171;
+}
+
+.cloud-sync-status[data-state="error"]::before {
+    background-color: var(--incorrect);
+}
+
+.auth-controls {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.auth-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+}
+
+.auth-group[hidden] {
+    display: none;
+}
+
+.auth-user-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+}
+
+.btn-google {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-block-size: 36px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.btn-google:hover {
+    background-color: #f1f5f9;
+}
+
+.btn-google:focus-visible,
+.btn-signout:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.google-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.auth-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.auth-user-label {
+    font-size: 0.82rem;
+    color: var(--text-main);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-inline-size: 0;
+}
+
+.btn-signout {
+    min-block-size: 30px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.btn-signout:hover {
+    border-color: var(--incorrect);
+    color: #f87171;
+}
+
+/* Cuando la tarjeta lateral pasa a ancho completo (tablet / mobile), se acomoda en una sola fila compacta */
+@container cloud-panel (inline-size > 380px) {
+    .cloud-panel-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .auth-controls,
+    .auth-group {
+        width: auto;
+        justify-content: flex-end;
+    }
+
+    .btn-google {
+        width: auto;
+    }
+}
+
+@media (pointer: coarse) {
+    .btn-google,
+    .btn-signout {
+        min-block-size: 44px;
+    }
 }
 
 .progress-bar-container {
@@ -853,7 +1055,7 @@ dialog::backdrop {
 }
 
 @media (max-width: 1140px) {
-    .nav-panel {
+    .sidebar {
         position: static;
         left: auto;
         width: 100%;
@@ -866,6 +1068,7 @@ dialog::backdrop {
         width: auto;
     }
 
+    .sidebar,
     .nav-panel {
         width: 100%;
     }

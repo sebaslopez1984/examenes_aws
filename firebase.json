@@ -1,0 +1,39 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Simulador de Exámenes AWS",
+        "supportEmail": "sebas.lopez1984@gmail.com",
+        "authorizedRedirectUris": [
+          "https://examenes-aws.firebaseapp.com/__/auth/handler",
+          "https://examenes-aws.web.app/__/auth/handler",
+          "http://localhost:8000"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "firebase-debug*.log",
+      "**/.*",
+      "**/.*/**",
+      "**/node_modules/**",
+      "y/**",
+      "estudio/**",
+      "examenes/**/OLD/**",
+      "server.js",
+      "md_to_docx.py",
+      "notas.txt",
+      "README.md",
+      "skills-lock.json"
+    ]
+  }
+}

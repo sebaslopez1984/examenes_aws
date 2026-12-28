@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador de Exámenes AWS</title>
-    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
 
@@ -112,6 +112,7 @@
     <div id="results-body" style="display:none;"></div>
 </div>
 
+<aside class="sidebar" aria-label="Navegación y sincronización">
 <div class="nav-panel">
     <h3>Navegación de preguntas</h3>
     <div class="nav-summary" id="nav-summary">0 de 0 respondidas</div>
@@ -123,6 +124,35 @@
         <span><span class="legend-dot legend-pending"></span> Pendiente</span>
     </div>
 </div>
+
+<div class="cloud-panel">
+    <div class="cloud-panel-inner">
+        <div class="cloud-sync-info">
+            <span id="cloud-sync-status" class="cloud-sync-status" role="status" aria-live="polite" data-state="local">Solo en este dispositivo</span>
+        </div>
+        <div class="auth-controls">
+            <div id="auth-signed-out" class="auth-group">
+                <button type="button" class="btn-google" id="google-signin-btn" onclick="window.cloudSync && window.cloudSync.signInWithGoogle()">
+                    <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                    </svg>
+                    Sincronizar con Google
+                </button>
+            </div>
+            <div id="auth-signed-in" class="auth-group" hidden>
+                <div class="auth-user-meta">
+                    <img id="auth-user-avatar" class="auth-avatar" src="" alt="" referrerpolicy="no-referrer" hidden>
+                    <span id="auth-user-label" class="auth-user-label"></span>
+                </div>
+                <button type="button" class="btn-signout" id="google-signout-btn" onclick="window.cloudSync && window.cloudSync.signOut()">Salir</button>
+            </div>
+        </div>
+    </div>
+</div>
+</aside>
 </div>
 
 <dialog id="help-dialog" class="help-dialog" closedby="any" aria-labelledby="help-dialog-title">
@@ -169,11 +199,11 @@
         </section>
 
         <section class="help-section">
-            <h3>⬆️ Exportar e ⬇️ Importar progreso</h3>
+            <h3>☁️ Guardado automático en la nube y respaldo</h3>
             <ul>
-                <li>Tu progreso se guarda automáticamente en el navegador de este dispositivo.</li>
-                <li><strong>⬆️ Exportar progreso:</strong> Descarga un archivo <code>progreso_aws_FECHA.json</code> con las respuestas, marcas y estado de <strong>todos</strong> tus exámenes como copia de seguridad.</li>
-                <li><strong>⬇️ Importar progreso:</strong> Te permite seleccionar un archivo <code>.json</code> exportado previamente para restaurar tu avance o continuar estudiando en otra computadora o navegador.</li>
+                <li><strong>☁️ Sincronización con Google:</strong> Inicia sesión con tu cuenta de Google desde el panel lateral para guardar y sincronizar automáticamente tu avance en todos tus dispositivos (celular, Mac, PC) sin tener que exportar archivos.</li>
+                <li>Tu progreso también se guarda localmente en este navegador aunque no inicies sesión.</li>
+                <li><strong>⬆️ Exportar / ⬇️ Importar progreso:</strong> Siguen disponibles como copia de seguridad manual en archivo <code>.json</code>.</li>
             </ul>
         </section>
     </div>
@@ -189,6 +219,7 @@
         import('https://esm.run/invokers-polyfill').catch(() => {});
     }
 </script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
+<script type="module" src="cloud-sync.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,145 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Project: examenes-aws (AWS practice exam simulator with Google Sign-In)
+// Access model: Strict single-user ownership (no public reads, no cross-user
+// access, no admin roles). Ownership is bound to the document path `{uid}`.
+//
+// Collection: /users/{uid}
+// Document ID: Firebase Auth UID (`request.auth.uid`)
+// Operations: get, create, update, delete by owner only; list explicitly denied.
+// Fields:
+//   - activeCert:  string (optional, length 0..100) - Selected AWS certification ID
+//   - activeExams: map    (optional, size 0..20)    - Maps certId -> active exam file path
+//   - updatedAt:   int    (required, >= 0)          - Client epoch timestamp in ms
+//
+// Subcollection: /users/{uid}/exams/{examId}
+// Document ID: {examId} (string, length 1..200)
+// Operations: get, list, create, update, delete by owner only.
+// Note: Parent `/users/{uid}` existence is not required so first-time sign-in
+// `getDocs(collection(db, 'users', uid, 'exams'))` and direct exam saves succeed.
+// Fields (all 7 required on create and update):
+//   - examFile:     string (required, length 1..200, single-line, no '..') - Exam file path
+//   - currentIndex: int    (required, 0..10000)     - Current question index
+//   - answers:      map    (required, size 0..2000) - Question answers map
+//   - flags:        list   (required, size 0..2000) - Flagged question list
+//   - examMode:     bool   (required)               - Timed exam mode toggle
+//   - examFinished: bool   (required)               - Submission/completion state
+//   - updatedAt:    int    (required, >= 0)         - Client epoch timestamp in ms
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidOptionalMap(data, field, maxSize) {
+      return !(field in data) || (data[field] is map && data[field].size() <= maxSize);
+    }
+
+    function isValidNonNegativeInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isSafeRelativePath(path) {
+      return path.matches('^[^\\r\\n]+$') && !path.matches('.*\\.\\..*');
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidUserPrefs(data) {
+      let allowedFields = ['activeCert', 'activeExams', 'updatedAt'];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, ['updatedAt']) &&
+             isValidOptionalString(data, 'activeCert', 0, 100) &&
+             isValidOptionalMap(data, 'activeExams', 20) &&
+             isValidNonNegativeInt(data.updatedAt);
+    }
+
+    function isValidExamProgress(data, examId) {
+      let requiredFields = [
+        'examFile',
+        'currentIndex',
+        'answers',
+        'flags',
+        'examMode',
+        'examFinished',
+        'updatedAt'
+      ];
+      return isValidString(examId, 1, 200) &&
+             hasOnlyAllowedFields(data, requiredFields) &&
+             hasRequiredFields(data, requiredFields) &&
+             isValidString(data.examFile, 1, 200) &&
+             isSafeRelativePath(data.examFile) &&
+             isValidIntRange(data.currentIndex, 0, 10000) &&
+             data.answers is map && data.answers.size() <= 2000 &&
+             data.flags is list && data.flags.size() <= 2000 &&
+             data.examMode is bool &&
+             data.examFinished is bool &&
+             isValidNonNegativeInt(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+
+      allow create: if isOwner(uid) && isValidUserPrefs(request.resource.data);
+      allow update: if isOwner(uid) && isValidUserPrefs(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /exams/{examId} {
+        allow get, list: if isOwner(uid);
+
+        allow create: if isOwner(uid) && isValidExamProgress(request.resource.data, examId);
+        allow update: if isOwner(uid) && isValidExamProgress(request.resource.data, examId);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

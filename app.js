@@ -130,6 +130,7 @@ async function loadCertification(certId, preferredExam = null) {
     const found = certifications.find(c => c.id === certId) || certifications[0];
     currentCert = found;
     localStorage.setItem('aws_active_cert', currentCert.id);
+    notifyCloudPreferences();
 
     const certSelector = document.getElementById('cert-selector');
     if (certSelector) certSelector.value = currentCert.id;
@@ -586,6 +587,7 @@ async function loadExam(examFile) {
 
         currentExamFile = examFile;
         localStorage.setItem(`aws_active_exam_${currentCert.id}`, examFile);
+        notifyCloudPreferences();
 
         const rawData = await response.json();
         questions = normalizeQuestions(rawData);
@@ -642,13 +644,75 @@ function loadProgress() {
     updateExamModeUI();
 }
 
-function saveProgress() {
+function notifyCloudPreferences() {
+    if (!window.cloudSync || !window.cloudSync.isSignedIn()) return;
+    const activeExams = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('aws_active_exam_')) {
+            const certId = key.slice('aws_active_exam_'.length);
+            const val = localStorage.getItem(key);
+            if (certId && val) activeExams[certId] = val;
+        }
+    }
+    window.cloudSync.savePreferences(currentCert ? currentCert.id : '', activeExams);
+}
+
+function saveProgress(options = {}) {
+    if (!currentExamFile) return;
+    const now = Date.now();
     localStorage.setItem(storageKey('current_index'), currentIndex);
     localStorage.setItem(storageKey('answers'), JSON.stringify(userAnswers));
     localStorage.setItem(storageKey('flags'), JSON.stringify(flaggedQuestions));
     localStorage.setItem(storageKey('exam_mode'), examMode);
     localStorage.setItem(storageKey('exam_finished'), examFinished);
+    localStorage.setItem(storageKey('updated_at'), String(now));
+
+    if (window.cloudSync) {
+        window.cloudSync.saveExamProgress(
+            currentExamFile,
+            {
+                currentIndex,
+                answers: userAnswers,
+                flags: flaggedQuestions,
+                examMode,
+                examFinished,
+                updatedAt: now
+            },
+            options
+        );
+    }
 }
+
+window.onCloudProgressSynced = async function ({ prefsChanged } = {}) {
+    if (!certifications || certifications.length === 0) return;
+    const savedCertId = localStorage.getItem('aws_active_cert');
+    if (prefsChanged && savedCertId && currentCert && savedCertId !== currentCert.id && certifications.some(c => c.id === savedCertId)) {
+        await loadCertification(savedCertId);
+        return;
+    }
+    if (currentExamFile) {
+        const savedExamForCert = localStorage.getItem(`aws_active_exam_${currentCert.id}`);
+        const examSelector = document.getElementById('exam-selector');
+        if (
+            prefsChanged &&
+            savedExamForCert &&
+            savedExamForCert !== currentExamFile &&
+            examSelector &&
+            Array.from(examSelector.options).some(opt => opt.value === savedExamForCert)
+        ) {
+            examSelector.value = savedExamForCert;
+            await loadExam(savedExamForCert);
+            return;
+        }
+        currentIndex = 0;
+        selectedOption = null;
+        userAnswers = {};
+        flaggedQuestions = [];
+        loadProgress();
+        renderQuestion();
+    }
+};
 
 // Actualiza el switch (Padawan/Jedi) y el banner según el estado del Modo Examen.
 // Jedi = modo examen; Padawan = modo práctica.
@@ -689,7 +753,7 @@ function toggleExamMode() {
     localStorage.removeItem(storageKey('answers'));
     localStorage.removeItem(storageKey('flags'));
     localStorage.removeItem(storageKey('exam_finished'));
-    saveProgress();
+    saveProgress({ immediate: true });
 
     document.getElementById('results-body').style.display = 'none';
     document.getElementById('quiz-body').style.display = 'block';
@@ -769,6 +833,9 @@ function handleImportFile(event) {
             });
 
             // Recargar el examen activo para reflejar el progreso importado
+            if (window.cloudSync && window.cloudSync.isSignedIn()) {
+                window.cloudSync.syncAllLocalToCloud();
+            }
             alert('Progreso importado correctamente.');
             if (currentExamFile) {
                 loadExam(currentExamFile);
@@ -1244,7 +1311,7 @@ function resetProgress() {
         flaggedQuestions = [];
         reviewingFromResults = false;
         examFinished = false;
-        saveProgress();
+        saveProgress({ immediate: true });
         document.getElementById('results-body').style.display = 'none';
         document.getElementById('quiz-body').style.display = 'block';
         document.getElementById('return-results-btn').style.display = 'none';
