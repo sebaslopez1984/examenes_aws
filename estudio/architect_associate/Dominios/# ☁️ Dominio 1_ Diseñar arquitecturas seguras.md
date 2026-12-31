@@ -219,24 +219,73 @@ Todos los objetos nuevos en S3 se cifran por defecto con `SSE-S3`, pero el exame
 > `"Condition": { "Bool": { "aws:SecureTransport": "false" } }`.
 > *(Trampa: nunca uses `"Allow"` con `aws:SecureTransport: true` porque si no ponés Principal específico terminarías haciendo público el bucket a cualquiera que entre por HTTPS).*
 
-### 3.2 Patrones de Acceso Seguro a S3: OAC, Presigned URLs, Access Points y Object Lock
-* **CloudFront + S3 Privado con `Origin Access Control (OAC)` (reemplazo de OAI):**
-  * Si servís una web estática o archivos privados por CloudFront, el bucket S3 debe tener **Block Public Access activado** (100% privado).
-  * Configurás un **Origin Access Control (OAC)** en la distribución de CloudFront y una **S3 Bucket Policy** que solo permita `s3:GetObject` al servicio `cloudfront.amazonaws.com` para el ARN de tu distribución.
-  * *¿Cuándo usar **CloudFront Signed URLs** vs **CloudFront Signed Cookies**?* (Para contenido premium/pago distribuido por CloudFront):
-    * **Signed URL:** para dar acceso temporal a **1 archivo individual** (ej. descarga de un instalador o un PDF comprado).
-    * **Signed Cookies:** para dar acceso temporal a **múltiples archivos** sin cambiar las URLs (ej. todos los segmentos `.ts` de un video en streaming HLS o toda el área de suscriptores de un diario).
-* **S3 Presigned URLs (URLs Prefirmadas):**
-  * Permiten que un usuario (sin cuenta de AWS) **suba (`PUT`) o descargue (`GET`) un objeto específico directamente hacia/desde un bucket S3 privado** por un tiempo limitado.
-  * *Ventaja arquitectónica clave:* si los usuarios suben videos de 5 GB, en vez de pasar el archivo por tu servidor EC2/Lambda/API Gateway (que tiene límite de payload de **10 MB**), tu backend les devuelve una **S3 Presigned URL** y el navegador del usuario sube el archivo **directamente a S3**.
-* **S3 Access Points:**
-  * Cuando un mismo bucket S3 (Data Lake) es compartido por decenas de equipos o aplicaciones con permisos distintos y la *Bucket Policy* se vuelve inmanejable (o supera el límite de 20 KB), creás un **S3 Access Point** para cada equipo/aplicación con su propia política dedicada (y podés restringir ese Access Point para que solo sea accesible desde una VPC específica).
-* **S3 Object Lock (WORM — *Write Once, Read Many*) vs. Glacier Vault Lock:**
-  * **S3 Object Lock** (requiere **S3 Versioning** activado): impide borrar o modificar una versión de un objeto durante un periodo de retención:
-    * **Modo Cumplimiento (*Compliance Mode*):** **NADIE** (ni siquiera el usuario Root de la cuenta) puede borrar el objeto ni acortar el periodo de retención hasta que venza. *(Respuesta para regulaciones financieras/legales estrictas en S3).*
-    * **Modo Gobernanza (*Governance Mode*):** los usuarios normales no pueden borrarlo, pero un administrador con el permiso especial `s3:BypassGovernanceRetention` sí puede modificarlo o borrarlo si hace falta.
-    * **Retención Legal (*Legal Hold*):** bloquea el borrado de forma **indefinida** (sin fecha de vencimiento) hasta que alguien con permiso `s3:PutObjectLegalHold` quite la retención (ej. mientras dura un juicio o auditoría).
-  * **S3 Glacier Vault Lock:** aplica políticas WORM inmutables directamente sobre una bóveda de **S3 Glacier** (una vez bloqueada la política tras 24 h de validación, nadie puede cambiarla).
+### 🔐 3.2 Patrones de Acceso Seguro a S3
+**Temas clave:** OAC · Presigned URLs · Access Points · Object Lock vs. Glacier Vault Lock
+
+---
+
+*  CloudFront + S3 Privado con Origin Access Control (OAC)
+> **Nota:** **OAC** es el reemplazo moderno de OAI (*Origin Access Identity*).
+
+Si servís una web estática o archivos privados a través de Amazon CloudFront, el bucket de S3 **nunca** debe ser público.
+
+* Paso 1: Activá **Block Public Access** en el bucket S3 (100% privado).
+* Paso 2: Configurá un **Origin Access Control (OAC)** en tu distribución de CloudFront.
+* Paso 3: Agregá una **S3 Bucket Policy** que solo permita `s3:GetObject` al servicio `cloudfront.amazonaws.com`, restringida específicamente al **ARN de tu distribución**.
+
+### 🆚 ¿Cuándo usar CloudFront Signed URLs vs. Signed Cookies?
+*(Ideal para contenido premium o de pago distribuido por CloudFront)*
+
+| Mecanismo | Alcance | Caso de Uso Típico |
+| :--- | :--- | :--- |
+| **Signed URL** | **1 archivo individual** (acceso temporal) | Descarga de un instalador o un PDF que compró un usuario. |
+| **Signed Cookies** | **Múltiples archivos** sin cambiar sus URLs | Segmentos `.ts` de un video en streaming HLS o toda el área de suscriptores de un diario. |
+
+---
+
+* S3 Presigned URLs (URLs Prefirmadas)
+Permiten que un usuario (**sin cuenta de AWS**) suba (`PUT`) o descargue (`GET`) un objeto específico directamente hacia/desde un bucket S3 privado por un tiempo limitado.
+
+### 💡 Ventaja arquitectónica clave
+Si los usuarios necesitan subir archivos pesados (ej. **videos de 5 GB**):
+* ❌ **Mal enfoque:** Pasar el archivo por tu servidor EC2, Lambda o API Gateway (API Gateway tiene un límite de payload de **10 MB**).
+* ✅ **Buen enfoque:** Tu backend genera y devuelve una **S3 Presigned URL**, y el navegador del usuario sube el archivo **directamente a S3**.
+
+---
+
+* S3 Access Points
+Cuando un mismo bucket S3 (por ejemplo, un **Data Lake**) es compartido por decenas de equipos o aplicaciones con distintos permisos:
+
+* **El problema:** La *Bucket Policy* se vuelve inmanejable o supera el límite de **20 KB**.
+* **La solución:** Creás un **S3 Access Point** para cada equipo o aplicación, cada uno con su propia política dedicada.
+* **Extra de seguridad:** Podés restringir cada Access Point para que solo sea accesible desde una **VPC específica**.
+
+---
+
+* ** Inmutabilidad (WORM — *Write Once, Read Many*)
+    * ** S3 Object Lock *(requiere S3 Versioning activado)*
+Impide borrar o modificar una versión de un objeto durante un periodo de retención:
+
+| Modo / Opción | ¿Quién puede borrar o acortar la retención? | Caso de Uso Típico |
+| :--- | :--- | :--- |
+| **Compliance Mode** *(Cumplimiento)* | **NADIE** (ni siquiera el usuario **Root**) hasta que venza el plazo. | Regulaciones financieras o legales estrictas en S3. |
+| **Governance Mode** *(Gobernanza)* | Solo un administrador con el permiso especial `s3:BypassGovernanceRetention`. | Proteger contra borrados accidentales manteniendo una vía de escape administrativa. |
+| **Legal Hold** *(Retención Legal)* | **Indefinida** (sin fecha de vencimiento) hasta que alguien con `s3:PutObjectLegalHold` la quite. | Bloquear archivos mientras dura un juicio o una auditoría. |
+
+* ** S3 Glacier Vault Lock
+    * ** Aplica políticas **WORM inmutables** directamente sobre una bóveda (*vault*) de S3 Glacier.
+    * ** Una vez que la política se valida y se bloquea tras **24 horas**, **nadie puede cambiarla**.
+
+---
+
+## ⚡ Resumen Rápido para el Examen (SAA-C03)
+* **Web estática o archivos privados por CloudFront** → `OAC` + `Block Public Access`.
+* **1 archivo pago temporal / muchos archivos pagos** → `Signed URL` / `Signed Cookies`.
+* **Subida directa de archivos grandes desde el cliente** → `S3 Presigned URL (PUT)`.
+* **Data Lake compartido con Bucket Policy > 20 KB** → `S3 Access Points`.
+* **Ni Root puede borrar en S3** → `Object Lock (Compliance Mode)`.
+* **Retención sin fecha de fin (juicio/auditoría)** → `Object Lock (Legal Hold)`.
+* **Política WORM bloqueada en Glacier** → `Glacier Vault Lock`.
 
 ### 3.3 AWS KMS vs. AWS CloudHSM y Cifrado de EBS / RDS
 

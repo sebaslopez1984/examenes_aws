@@ -35,10 +35,28 @@ Es el servicio número 1 del examen para **desacoplar productores y consumidores
    * **Retención de mensajes en SQS:** por defecto **4 días**, mínimo **1 minuto**, máximo **14 días**. Tamaño máximo de mensaje: **256 KB** (para archivos más grandes se usa *SQS Extended Client Library for Java* que guarda el payload en **S3**).
 
 ### 1.2 Patrón Fan-Out (`SNS` + `SQS`) y Filtrado de Mensajes
-* **Problema de examen:** Cuando un cliente hace una compra, hay que enviar el **mismo evento** simultáneamente al servicio de Facturación, al de Inventario y al de Despacho, asegurando que **si el servicio de Facturación se cae durante 2 horas, no pierda ningún mensaje y los procese al volver**.
-* **¿Por qué NO alcanza con `SQS` solo?** Porque en una sola cola SQS, cuando Facturación lee y borra el mensaje, Inventario ya no lo recibe.
-* **¿Por qué NO alcanza con `SNS` solo enviando por HTTP?** Porque si el servidor destino está caído más allá de los reintentos de SNS, los mensajes pueden perderse y no tenés buffering independiente.
-* **Solución ganadora (Patrón Fan-Out):**
+
+> **Analogía rápida:** Imaginá una **estación de radio** (Amazon SNS) conectada a varios **buzones de correo independientes** (colas Amazon SQS).
+
+El objetivo de este patrón es que **un solo evento** (ej. *"el cliente compró"*) dispare varias tareas en paralelo hacia distintos microservicios, sin que dependan entre sí ni pierdan datos si alguno se cae.
+
+#### El Problema de Examen
+
+Cuando un cliente hace una compra, necesitás enviar el **mismo evento** simultáneamente al servicio de **Facturación**, al de **Inventario** y al de **Despacho**, asegurando que:
+
+> **Si el servicio de Facturación se cae durante 2 horas, no pierda ningún mensaje y los procese al volver.**
+
+* ¿Por qué fallan las alternativas simples?
+
+| Alternativa | ¿Por qué NO alcanza? |
+| :--- | :--- |
+| **Solo `Amazon SQS` (una única cola)** | Funciona como una fila donde el primero que llega toma el mensaje y lo borra. Si Facturación lee el mensaje primero, **Inventario y Despacho nunca lo reciben**. |
+| **Solo `Amazon SNS` (enviando por HTTP)** | Funciona como un megáfono: empuja (*push*) el mensaje una vez. Si Facturación está caído más allá de los reintentos de SNS, **el mensaje se pierde** porque no hay buffering independiente. |
+
+
+#### La Solución Ganadora: Patrón Fan-Out (`SNS` + `SQS`)
+
+Al combinar ambos servicios obtenés **distribución masiva** (SNS) + **almacenamiento temporal seguro** (SQS):
 
 ```mermaid
 flowchart LR
@@ -48,8 +66,26 @@ flowchart LR
   SNS -->|Copia 3 - Filtrada| SQS3[Cola SQS: Fraude] --> C3[Workers Fraude]
 ```
 
-* **SNS Message Filtering:** Si la cola de "Fraude" solo necesita recibir compras mayores a USD 10.000, configurás una **SNS Subscription Filter Policy** (JSON) en la suscripción de esa cola, sin tener que crear múltiples tópicos SNS ni filtrar por código.
-* **SNS FIFO + SQS FIFO:** Si necesitás **Fan-Out + orden estricto + deduplicación**, usás un **SNS FIFO Topic** conectado a múltiples **SQS FIFO Queues**.
+1. **Publicás 1 sola vez:** El microservicio de Ventas envía el evento a un único **Tópico de Amazon SNS**. No necesita saber cuántos servicios existen ni si están encendidos o caídos.
+2. **SNS duplica el mensaje:** SNS empuja (*push*) una copia idéntica hacia **una cola SQS dedicada para cada servicio**.
+3. **Buffering independiente:** Si Facturación se cae por 2 horas, sus mensajes se acumulan en su propia cola SQS mientras Inventario y Despacho siguen funcionando normalmente. Cuando Facturación vuelve, procesa todo lo pendiente sin perder una sola venta.
+
+
+####  Dos Extras Clave para el Examen
+
+##### SNS Message Filtering (Filtrado por JSON)
+*¿Cuándo usarlo?** Si la cola de **Fraude** solo necesita recibir compras mayores a USD 10.000.
+*¿Cómo funciona?** Configurás una **SNS Subscription Filter Policy (JSON)** en la suscripción de esa cola.
+*Ventaja:** Evitás crear múltiples tópicos SNS o escribir código extra de filtrado en los *workers*.
+
+##### SNS FIFO + SQS FIFO
+*¿Cuándo usarlo?** Cuando necesitás **Fan-Out + orden estricto + deduplicación** (procesamiento exacto sin duplicados).
+*¿Cómo funciona?** Conectás un **SNS FIFO Topic** a múltiples **SQS FIFO Queues**.
+
+
+#### ⚡ Resumen en una línea (SAA-C03)
+
+> *"Enviar el mismo evento a múltiples microservicios al mismo tiempo + ninguno puede perder mensajes si se cae"* → **SNS Topic → múltiples colas SQS (Patrón Fan-Out)**.
 
 ### 1.3 Comparativa Definitiva: `SQS` vs. `SNS` vs. `EventBridge` vs. `Kinesis`
 
